@@ -15,6 +15,9 @@ import lock from '@phosphor-icons/core/assets/regular/lock-simple.svg?raw';
 const WHATSAPP_NUMBER = '971501305942'; // international format, digits only
 const DEMO_TEXT = "Hi Daleel team, I'd like to learn more about how you could help the brokers in my agency close more deals. Could we book a quick demo?";
 const HIRE_TEXT = "Hi Daleel team, I'd like to hire Daleel for my agency. What are the next steps?";
+const TALK_TEXT = 'Hi Daleel team, I have a question about Daleel for my agency.';
+const CALL_TEXT = "Hi Daleel team! I'd like a 15-min WhatsApp video call to see a live demo of Daleel for my agency.\nBest time for me: ";
+const TEAM_HOURS = { days: [1, 2, 3, 4, 5], from: 9, to: 19 }; // Dubai time, Monday = 1: when "Online now" shows
 const TRIAL_TEXT = "Hi Daleel team, I'd like to start the 30-day trial for my agency. What are the next steps?";
 // Free month: secure payment page (for example a Stripe Payment Link with a 30-day trial).
 // While this is empty, the form hands the request over to the Daleel team on WhatsApp instead.
@@ -44,10 +47,86 @@ const wa = (text) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent
 $$('.js-hire').forEach((a) => { a.href = wa(HIRE_TEXT); });
 $$('.js-wa').forEach((a) => { a.href = wa(DEMO_TEXT); });
 $$('.js-trial').forEach((a) => { a.href = wa(TRIAL_TEXT); });
-document.addEventListener('click', (e) => {
-  const a = e.target.closest('a[href*="wa.me"]');
-  if (a) track('whatsapp_click', { section: a.closest('section, header, footer')?.id || 'page', label: a.textContent.trim() });
-});
+$$('.js-talk').forEach((a) => { a.href = wa(TALK_TEXT); });
+$$('.js-videocall').forEach((a) => { a.href = wa(CALL_TEXT); });
+
+/* live demo section: team availability, and the call card (clip plays while on screen, the timer runs) */
+if (!document.body.classList.contains('page-agent') && $('.tvc')) {
+  const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const status = () => {
+    const d = new Date(Date.now() + 4 * 3600e3); // Dubai is UTC+4
+    const day = d.getUTCDay() || 7, h = d.getUTCHours() + d.getUTCMinutes() / 60;
+    const work = (x) => TEAM_HOURS.days.includes(x);
+    const from = `${String(TEAM_HOURS.from).padStart(2, '0')}:00`;
+    if (work(day) && h >= TEAM_HOURS.from && h < TEAM_HOURS.to) return { on: true, text: 'Online now · we reply in minutes' };
+    if (work(day) && h < TEAM_HOURS.from) return { on: false, text: `We reply today from ${from} (Dubai time)` };
+    for (let k = 1; k <= 7; k++) {
+      const x = ((day - 1 + k) % 7) + 1;
+      if (work(x)) return { on: false, text: `We reply ${k === 1 ? 'tomorrow' : `on ${DAYS[x % 7]}`} from ${from} (Dubai time)` };
+    }
+    return { on: false, text: 'We reply as soon as we can' };
+  };
+  const paintStatus = () => {
+    const st = status();
+    $$('.js-status').forEach((el) => { el.classList.toggle('on', st.on); $('span', el).textContent = st.text; });
+  };
+  paintStatus();
+  setInterval(paintStatus, 60000);
+  const clip = $('#tvc-video'), clock = $('#tvc-t');
+  let onScreen = false, sec = 0;
+  new IntersectionObserver((es) => {
+    onScreen = es[0].isIntersecting;
+    if (reduce) return;
+    if (onScreen) clip.play().catch(() => {}); else clip.pause();
+  }, { threshold: 0.2 }).observe(clip);
+  if (!reduce) setInterval(() => {
+    if (!onScreen) return;
+    sec += 1;
+    clock.textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+  }, 1000);
+}
+
+
+/* marketing analytics: the same dataLayer events as the live daleel.io, so the tags in the
+   Google Tag Manager container (Google Analytics, TikTok, Meta) keep firing on the same triggers.
+   The agents' page sends its own set from odysseus.js. */
+if (!document.body.classList.contains('page-agent')) {
+  const sec = (el) => { const x = el.closest('section, footer, header, .dock, .sheet'); return x ? (x.id || x.className.split(' ')[0] || x.tagName.toLowerCase()) : 'page'; };
+  const label = (el) => (el.getAttribute('aria-label') || el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 60);
+  track('page_ready', { page: 'product', viewport: innerWidth < 720 ? 'mobile' : innerWidth < 1100 ? 'tablet' : 'desktop' });
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a, button');
+    if (!a) return;
+    const href = a.getAttribute('href') || '';
+    if (a.matches('.navlinks a, .sheet nav a')) track('nav_click', { target: href });
+    else if (a.classList.contains('btn')) track('cta_click', { label: label(a), section: sec(a), href });
+    if (a.classList.contains('js-hire') || a.classList.contains('js-trial')) track('hire_click', { section: sec(a), label: label(a) });
+    if (a.classList.contains('js-wa')) track('whatsapp_cta_click', { section: sec(a), label: label(a) });
+    if (/^https?:/.test(href) && !href.includes(location.hostname)) {
+      const h = new URL(href).hostname;
+      track(h.includes('whatsapp') || h.includes('wa.me') ? 'whatsapp_link_click' : 'outbound_click', { href, domain: h, section: sec(a), label: label(a) });
+    }
+    if (href.startsWith('mailto:')) track('email_link_click', { section: sec(a) });
+  }, true);
+  const seen = new Set();
+  const views = new IntersectionObserver((es) => es.forEach((x) => {
+    if (x.isIntersecting && !seen.has(x.target.id)) { seen.add(x.target.id); track('section_view', { section: x.target.id }); }
+  }), { threshold: 0.35 });
+  $$('section[id]').forEach((el) => views.observe(el));
+  const marks = [25, 50, 75, 100];
+  let next = 0;
+  addEventListener('scroll', () => {
+    const pct = ((scrollY + innerHeight) / document.documentElement.scrollHeight) * 100;
+    while (next < marks.length && pct >= marks[next]) { track('scroll_depth', { percent: marks[next] }); next += 1; }
+  }, { passive: true });
+  [15, 30, 60, 120, 300].forEach((t) => setTimeout(() => { if (document.visibilityState === 'visible') track('engaged_time', { seconds: t }); }, t * 1000));
+  const sliders = ['#c-br', '#c-cm', '#c-rt'].map((q) => $(q)).filter(Boolean);
+  let used = false;
+  sliders.forEach((el) => el.addEventListener('change', () => {
+    if (!used) { used = true; track('calculator_used'); }
+    track('calculator_values', { brokers: +$('#c-br').value, commission: +$('#c-cm').value, multiplier: +$('#c-rt').value });
+  }));
+}
 
 /* hero: 3D scene + the three text beats */
 const heroTrack = $('.hero-track');
@@ -67,23 +146,26 @@ function setBeats(p) {
   $('.hero-veil').style.opacity = (1 - Math.min(1, Math.max(0, (p - 0.1) / 0.2))).toFixed(3);
   document.body.classList.toggle('in-hero-deep', p > 0.2);
 }
+if (heroTrack) {
 setBeats(0);
-import('./hero.js')
+import('./heroSequence.js')
   .then(({ initHero }) => initHero({
     canvas: $('#city'),
     track: heroTrack,
     onProgress: setBeats,
-    onReady: () => document.body.classList.add('hero-ready'),
+    // the hero text shows once the first frame AND the fonts are there, so the headline never re-wraps on screen
+    onReady: () => Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise((res) => setTimeout(res, 1500))]).then(() => document.body.classList.add('hero-ready')),
   }))
   .then((api) => { window.__hero = api; })
   .catch((err) => {
     console.error('[daleel] 3D hero failed to start', err);
     document.body.classList.add('hero-failed');
   });
+}
 
 /* nav state */
 const bar = $('#bar');
-new IntersectionObserver((es) => bar.classList.toggle('solid', !es[0].isIntersecting), { rootMargin: '-64px 0px 0px 0px' }).observe(heroTrack);
+if (heroTrack) new IntersectionObserver((es) => bar.classList.toggle('solid', !es[0].isIntersecting), { rootMargin: '-64px 0px 0px 0px' }).observe(heroTrack);
 
 /* headlines rise line by line, like floors being stacked */
 function splitWords(node) {
@@ -152,9 +234,8 @@ function autoPlay(video) {
   }), { threshold: [0, 0.5] }).observe(video);
 }
 const walk = $('#walkvid');
-autoPlay(walk);
-autoPlay($('#demovid'));
-$('#soundBtn').addEventListener('click', () => {
+[walk, $('#demovid')].forEach((v) => v && autoPlay(v));
+$('#soundBtn')?.addEventListener('click', () => {
   walk.muted = false;
   walk.currentTime = 0;
   walk.play().catch(() => {});
@@ -163,7 +244,9 @@ $('#soundBtn').addEventListener('click', () => {
 });
 
 /* flow rail */
+(() => {
 const rail = $('#rail');
+if (!rail) return;
 const railBar = $('#railBar');
 const stepW = () => $('.step', rail).getBoundingClientRect().width + 16;
 $('#railNext').addEventListener('click', () => rail.scrollBy({ left: stepW() * 2, behavior: reduce ? 'auto' : 'smooth' }));
@@ -179,10 +262,12 @@ const railProgress = () => {
 };
 rail.addEventListener('scroll', railProgress, { passive: true });
 new ResizeObserver(railProgress).observe(rail);
+})();
 
 /* calculator (same model as the current site: extra revenue = brokers x commission x multiplier) */
 (() => {
   const br = $('#c-br'), cm = $('#c-cm'), rt = $('#c-rt'), cs = $('#c-case');
+  if (!br) return;
   const MULT = [0.5, 1, 1.5, 2, 2.6, 3, 3.5, 4];
   let price = PRICE_LIST;
   const cur = {};
@@ -232,6 +317,7 @@ new ResizeObserver(railProgress).observe(rail);
 (() => {
   const boxes = $$('#tasks input');
   const out = $('#taskCount');
+  if (!out) return;
   const paint = () => {
     const n = boxes.filter((b) => b.checked).length;
     out.textContent = n === boxes.length ? 'All done. Daleel keeps following up.' : `${n} of ${boxes.length} done`;
@@ -287,7 +373,7 @@ new ResizeObserver(railProgress).observe(rail);
   let lastY = -1, lastH = 0, current = -2;
   const stage = $('#filmStage');
   const bento = $('.bento');
-  const cells = $$('.cell', bento);
+  const cells = bento ? $$('.cell', bento) : [];
   let scrollPick = -1, hoverPick = -1, painted = -2;
   const paintCells = () => {
     const pick = hoverPick >= 0 ? hoverPick : scrollPick;
@@ -300,31 +386,43 @@ new ResizeObserver(railProgress).observe(rail);
     // once a tile has landed, drop its entry delay so selection responds at once
     c.addEventListener('transitionend', (e) => { if (e.propertyName === 'opacity' && c.classList.contains('in')) c.classList.add('settled'); });
   });
-  bento.addEventListener('pointerleave', () => { hoverPick = -1; paintCells(); });
+  bento?.addEventListener('pointerleave', () => { hoverPick = -1; paintCells(); });
+  // a custom property is only written when its value changes (each write restyles the whole section)
+  const vars = new WeakMap();
+  const setVar = (el, name, value) => {
+    let m = vars.get(el);
+    if (!m) { m = {}; vars.set(el, m); }
+    if (m[name] === value) return;
+    m[name] = value;
+    el.style.setProperty(name, value);
+  };
   function tick() {
     requestAnimationFrame(tick);
     const y = scrollY, vh = innerHeight;
     if (y === lastY && vh === lastH) return;
     lastY = y; lastH = vh;
+    // read every position first, then write: interleaving the two would force a layout per section
+    const tops = floors.map((el) => el.getBoundingClientRect().top);
+    const stTop = stage && !reduce ? stage.getBoundingClientRect().top : 0;
+    const br = bento && !reduce ? bento.getBoundingClientRect() : null;
+    const due = br ? cells.filter((c) => !c.classList.contains('in') && c.getBoundingClientRect().top - 80 < vh * 0.9) : [];
     let cur = -1;
     floors.forEach((el, i) => {
-      const top = el.getBoundingClientRect().top;
+      const top = tops[i];
       if (top < vh * 0.55) cur = i;
       if (reduce) return;
       // plates grow as the section rises into view, then tuck away once it has landed
       const enter = ease(clamp((vh - top) / (vh * 0.45)));
       const tuck = ease(clamp((vh * 0.4 - top) / (vh * 0.3)));
-      el.style.setProperty('--plate', (enter * (1 - tuck)).toFixed(3));
+      setVar(el, '--plate', (enter * (1 - tuck)).toFixed(3));
     });
-    if (!reduce) {
-      // the film opens from a card to the full width of the page
-      const st = stage.getBoundingClientRect();
-      stage.style.setProperty('--open', ease(clamp((vh * 0.96 - st.top) / (vh * 0.6))).toFixed(3));
+    // the film opens from a card to the full width of the page
+    if (!reduce && stage) setVar(stage, '--open', ease(clamp((vh * 0.96 - stTop) / (vh * 0.6))).toFixed(3));
+    if (br) {
       // abilities: the tiles are selected one after the other while scrolling through them
-      const br = bento.getBoundingClientRect();
       const inView = br.top < vh * 0.62 && br.bottom > vh * 0.38;
       // tiles are revealed from here (their hidden state is clipped, which an observer can miss)
-      cells.forEach((c) => { if (!c.classList.contains('in') && c.getBoundingClientRect().top - 80 < vh * 0.9) c.classList.add('in'); });
+      due.forEach((c) => c.classList.add('in'));
       scrollPick = inView ? Math.min(cells.length - 1, Math.floor(clamp((vh * 0.62 - br.top) / (br.height * 0.92)) * cells.length)) : -1;
       paintCells();
     }
@@ -343,6 +441,7 @@ new ResizeObserver(railProgress).observe(rail);
   const input = $('#waNumber');
   const error = $('#waError');
   const done = $('#startDone');
+  if (!form) return;
   const clean = (v) => v.replace(/[^\d+]/g, '').replace(/(?!^)\+/g, '');
   const valid = (v) => /^\+?\d{9,15}$/.test(v);
   const setError = (on) => { error.hidden = !on; input.setAttribute('aria-invalid', on ? 'true' : 'false'); form.classList.toggle('has-error', on); };
@@ -371,6 +470,7 @@ new ResizeObserver(railProgress).observe(rail);
   const btn = document.querySelector('#menuBtn');
   const sheet = document.querySelector('#sheet');
   const dock = document.querySelector('#dock');
+  if (!btn || !sheet || !dock) return;
   const setMenu = (open) => {
     sheet.hidden = false;
     requestAnimationFrame(() => document.body.classList.toggle('menu-open', open));
@@ -394,9 +494,9 @@ new ResizeObserver(railProgress).observe(rail);
     dock.querySelectorAll('a').forEach((a) => { a.tabIndex = on ? 0 : -1; });
   };
   const watch = (el, key, margin) => new IntersectionObserver((es) => { state[key] = es[0].isIntersecting; paint(); }, { rootMargin: margin }).observe(el);
-  watch(heroTrack, 'hero', '-40% 0px 0px 0px');
-  watch(document.querySelector('#startForm'), 'start', '0px');
-  watch(document.querySelector('#contact .row'), 'contact', '0px');
+  const first = (...sels) => sels.map((q) => document.querySelector(q)).find(Boolean);
+  const spots = [[first('.hero-track', '#top'), 'hero', '-40% 0px 0px 0px'], [first('#startForm', '#signer'), 'start', '0px'], [first('#contact .row', '#go .row'), 'contact', '0px']];
+  spots.forEach(([el, key, margin]) => { if (el) watch(el, key, margin); });
 })();
 
 /* liquid glass: a soft highlight follows the pointer across each glass surface */

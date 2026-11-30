@@ -90,9 +90,10 @@ h3 { font-family: var(--display); font-weight: 500; font-size: 1.3rem; letter-sp
 @media (max-width: 940px) { .navlinks { display: none; } .bar-in { justify-content: space-between; } }
 
 /* hero */
-.hero-track { height: 460vh; position: relative; }
-.hero { position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: hidden; background: var(--paper); }
-#city { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.1s ease; }
+.hero-track { height: 460vh; height: calc(var(--stage-h, 100vh) * 4.6); position: relative; }
+/* small-viewport height: the stage keeps its size while a phone's address bar slides away, so nothing on it moves */
+.hero { position: sticky; top: 0; height: 100vh; height: var(--stage-h, 100svh); overflow: hidden; background: var(--paper); }
+#city { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: var(--clay); opacity: 0; transition: opacity 1.1s ease; }
 .hero-ready #city { opacity: 1; }
 .hero-veil { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, var(--paper) 0%, rgb(251 250 248 / 0.9) 26%, rgb(251 250 248 / 0) 56%); }
 .beat { position: absolute; z-index: 1; will-change: opacity, transform; }
@@ -124,7 +125,7 @@ h3 { font-family: var(--display); font-weight: 500; font-size: 1.3rem; letter-sp
   .beat-2, .beat-3 { bottom: 24px; padding: 20px 22px 22px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero-track { height: 100vh; height: 100dvh; }
+  .hero-track { height: 100vh; height: var(--stage-h, 100svh); }
   .beat-2, .beat-3 { display: none; }
 }
 
@@ -153,7 +154,7 @@ h3 { font-family: var(--display); font-weight: 500; font-size: 1.3rem; letter-sp
 .film-side .body { margin-bottom: 24px; }
 /* the stage spans the page; --open (0 to 1) is driven by the scroll and uncovers it from a card */
 /* sized from the page: as wide as possible while the whole 4:3 frame still fits under the nav bar */
-.film-stage { --open: 0; width: min(100% - 32px, (100vh - var(--bar-h) - 44px) * 4 / 3); width: min(100% - 32px, (100dvh - var(--bar-h) - 44px) * 4 / 3); margin-inline: auto; }
+.film-stage { --open: 0; width: min(100% - 32px, (100vh - var(--bar-h) - 44px) * 4 / 3); width: min(100% - 32px, (var(--stage-h, 100svh) - var(--bar-h) - 44px) * 4 / 3); margin-inline: auto; }
 .film-media { aspect-ratio: 4 / 3; box-shadow: none; border-radius: 0; background: none;
   clip-path: inset(calc((1 - var(--open)) * 13%) calc((1 - var(--open)) * 21%) round calc(22px + (1 - var(--open)) * 26px)); will-change: clip-path; }
 .film-media video { transform: scale(calc(1.16 - var(--open) * 0.16)); will-change: transform; }
@@ -527,7 +528,9 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.12); }
   .bar-cta { display: none; }
   .menu-btn { margin-left: auto; }
   /* less scrolling before the content: a shorter camera move and tighter floors */
-  .hero-track { height: 340vh; height: 340svh; }
+  .hero-track { height: 340vh; height: calc(var(--stage-h, 100svh) * 3.4); }
+  /* plain wrapping: balanced wrapping re-flowed the headline when the font arrived */
+  .beat-1 h1 { text-wrap: wrap; }
   .sec { padding: 72px 0; }
   .floor { margin-top: -28px; border-radius: 28px 28px 0 0; }
   .start { padding: 84px 0 96px; }
@@ -558,9 +561,9 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.12); }
   .check input, .tasks input { width: 26px; height: 26px; }
   .tasks label { padding: 16px; }
   /* dock: the main action stays within reach of the thumb */
-  .dock { position: fixed; z-index: 18; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); display: flex; gap: 8px; padding: 8px; border-radius: 999px; background: rgb(251 250 248 / 0.86); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.9), 0 18px 40px -16px rgb(60 50 40 / 0.4), 0 2px 8px rgb(60 50 40 / 0.08); transform: translate3d(0, 140%, 0); transition: transform 0.55s var(--ease); }
+  .dock { position: fixed; z-index: 18; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); display: flex; gap: 8px; padding: 8px; border-radius: 999px; --away: calc(100% + 28px + env(safe-area-inset-bottom)); background: rgb(251 250 248 / 0.86); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.9), 0 18px 40px -16px rgb(60 50 40 / 0.4), 0 2px 8px rgb(60 50 40 / 0.08); transform: translate3d(0, var(--away), 0); transition: transform 0.55s var(--ease); }
   .dock.on { transform: none; }
-  .menu-open .dock { transform: translate3d(0, 140%, 0); }
+  .menu-open .dock { transform: translate3d(0, var(--away), 0); }
   .dock-main { flex: 1; height: 50px; box-shadow: none; }
   .dock-wa { width: 50px; height: 50px; padding: 0; flex: none; box-shadow: none; }
   .foot { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
@@ -654,3 +657,66 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.12); }
   transition: opacity 0.5s var(--ease), transform 0.8s var(--ease), background-size 0.7s var(--ease); transition-delay: calc(var(--i, 0) * 240ms + 430ms); }
 .vs.in .vs-row span:last-child { background-size: 3px 56%; }
 @media (prefers-reduced-motion: reduce) { .vs .vs-row span:last-child { background-size: 3px 56%; transition: none; } }
+
+/* contact on WhatsApp, always in the bar (both pages); on phones it becomes a round icon beside the menu */
+.bar-wa { flex: none; }
+@media (max-width: 940px) {
+  .bar-wa { margin-left: auto; }
+  .bar-wa ~ .bar-cta, .bar-wa ~ .menu-btn { margin-left: 0; }
+}
+@media (max-width: 760px) {
+  .bar-wa { width: 46px; height: 46px; padding: 0; }
+  .bar-wa span:not(.ic) { display: none; }
+}
+/* between tablet and desktop the links need the room: the WhatsApp button keeps only its icon */
+.navlinks a { white-space: nowrap; }
+@media (min-width: 941px) and (max-width: 1120px) {
+  .bar-wa { width: 42px; padding: 0; }
+  .bar-wa span:not(.ic) { display: none; }
+}
+
+/* ---------- hero on portrait screens: show more of the picture ----------
+   A 16:9 frame that fills a tall screen keeps only its middle quarter. Here the picture takes the top part of
+   the screen, so nearly half of its width stays visible, and it fades into the page; the text sits below it. */
+@media (max-width: 760px), (max-aspect-ratio: 4 / 5) {
+  #city { inset: 8% 0 auto 0; height: 56%; -webkit-mask-image: linear-gradient(transparent, #000 9%, #000 76%, transparent); mask-image: linear-gradient(transparent, #000 9%, #000 76%, transparent); }
+  .hero-veil { background: linear-gradient(0deg, var(--paper) 0%, var(--paper) 44%, rgb(251 250 248 / 0) 62%); }
+  .beat-2, .beat-3 { bottom: auto; top: calc(64% - 40px); }
+  /* glass over a moving picture is costly on phones: the two cards become plain translucent panels here */
+  .hero .beat.glass { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgb(255 255 255 / 0.9); border-color: rgb(255 255 255 / 0.9); }
+}
+
+/* ---------- live demo: a WhatsApp video call with the team (both pages) ---------- */
+.team-grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
+.team-copy .body { margin-top: 20px; }
+.team-copy .ticks { margin: 28px 0 26px; }
+.team-copy .row { margin-top: 20px; }
+.tstatus { display: inline-flex; align-items: center; gap: 9px; font-size: 0.9rem; font-weight: 600; color: var(--mute); }
+.tstatus i { width: 8px; height: 8px; flex: none; border-radius: 50%; background: #b9b5ac; }
+.tstatus.on { color: #0f6e45; }
+.tstatus.on i { background: #1fae5b; box-shadow: 0 0 0 4px rgb(31 174 91 / 0.18); }
+.tstatus.mini { font-size: 0.82rem; margin-left: 4px; }
+@media (max-width: 900px) { .team-grid { grid-template-columns: minmax(0, 1fr); } .tvc { justify-self: center; } }
+.tvc { justify-self: end; width: 100%; max-width: 480px; padding: 12px 12px 14px; border-radius: 34px; color: var(--ink);
+  box-shadow: var(--glass-in), 0 15px 0 -7px #f8c8b3, 0 30px 0 -15px var(--ember), 0 70px 80px -52px rgb(60 74 120 / 0.55); }
+.tvc-main { position: relative; aspect-ratio: 4 / 4.4; overflow: hidden; border-radius: 24px; background: var(--clay-2); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.7); }
+.tvc-video { width: 100%; height: 100%; object-fit: cover; }
+.tvc-chip, .tvc-bubble, .tvc-ctrl, .tvc-self { -webkit-backdrop-filter: blur(16px) saturate(1.7); backdrop-filter: blur(16px) saturate(1.7); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.75), inset 0 1px 0 #fff, 0 12px 26px -14px rgb(20 24 40 / 0.55); }
+.tvc-chip { position: absolute; left: 12px; top: 12px; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px 8px 12px; border-radius: 999px; background: rgb(255 255 255 / 0.7); font-size: 0.84rem; font-weight: 600; }
+.tvc-chip i { width: 8px; height: 8px; border-radius: 50%; background: #1fae5b; animation: live 2.2s ease-out infinite; }
+@keyframes live { from { box-shadow: 0 0 0 0 rgb(31 174 91 / 0.5); } to { box-shadow: 0 0 0 9px rgb(31 174 91 / 0); } }
+.tvc-chip time { font-weight: 500; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.tvc-self { position: absolute; right: 12px; top: 12px; width: 20%; aspect-ratio: 5 / 6; overflow: hidden; border-radius: 16px; background: rgb(255 255 255 / 0.5); color: rgb(18 18 20 / 0.42); }
+.tvc-self svg { position: absolute; inset: auto 0 0 0; width: 100%; }
+.tvc-self span { position: absolute; left: 8px; top: 6px; font-size: 0.68rem; font-weight: 600; color: var(--ink-2); }
+.tvc-bubble { position: absolute; left: 12px; bottom: 82px; max-width: 78%; padding: 11px 15px; border-radius: 18px 18px 18px 6px; background: rgb(255 255 255 / 0.82); font-size: 0.92rem; line-height: 1.4; }
+.tvc-ctrl { position: absolute; left: 50%; bottom: 14px; translate: -50% 0; display: flex; gap: 8px; padding: 7px; border-radius: 999px; background: rgb(255 255 255 / 0.55); }
+.tvc-ctrl i { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: rgb(255 255 255 / 0.85); color: var(--ink); }
+.tvc-ctrl .end { background: #ea0038; color: #fff; }
+.tvc-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; padding: 12px 8px 0; font-size: 0.8rem; font-weight: 500; color: var(--mute); }
+.tvc-lock { display: inline-flex; align-items: center; gap: 6px; }
+@media (max-width: 900px) { .tvc { justify-self: center; margin-bottom: 20px; } }
+@media (prefers-reduced-motion: reduce) { .tvc-chip i { animation: none; } }
+@media (max-width: 760px) {
+  .team-copy .row .btn { flex: 1 1 100%; height: auto; min-height: 52px; padding-block: 12px; white-space: normal; text-align: center; }
+}

@@ -3,6 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Stage height, measured once. On phones the browser's bars slide away while scrolling and the window grows:
+       the hero must not follow that, or its text and the animation jump. It follows rotation and width changes only. -->
+  <script>(function(){var d=document.documentElement,w=0;function s(){w=window.innerWidth;d.style.setProperty('--stage-h',window.innerHeight+'px')}s();addEventListener('resize',function(){if(window.innerWidth!==w||!matchMedia('(pointer: coarse)').matches)s()});addEventListener('orientationchange',function(){setTimeout(s,300)})})();</script>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-WGJJ3N2B');</script>
+  <!-- End Google Tag Manager -->
   <title>Daleel · The AI agent that multiplies real estate brokers</title>
   <meta name="description" content="Daleel works beside every broker in your agency, on WhatsApp. It reads every sale, rental and listing in Dubai, models every unit in 3D, ranks the best deals, negotiates, follows up and books viewings.">
   <meta name="theme-color" content="#fbfaf8">
@@ -12,9 +22,12 @@
   <meta property="og:description" content="The AI real estate agent for Dubai. Live on WhatsApp in 24 hours.">
   <meta property="og:image" content="https://daleel.io/media/og.png">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='240 240 600 600'%3E%3Crect x='240' y='240' width='600' height='600' fill='%23fff'/%3E%3Cg fill='%23000'%3E%3Cpolygon points='540 302.42 487.74 487.74 302.42 540 540 540 538.94 538.93 540 540 540 302.42'/%3E%3Cpolygon points='487.71 592.16 539.99 777.59 539.99 540 487.71 592.16'/%3E%3Cpolygon points='592.16 487.72 777.58 540 539.99 540 592.16 487.72'/%3E%3C/g%3E%3C/svg%3E">
-  <link rel="preload" as="fetch" href="/data/dubai.json" crossorigin>
 </head>
 <body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WGJJ3N2B"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
 <a class="skip" href="#walkthrough">Skip to content</a>
 
 <header class="bar" id="bar">
@@ -30,7 +43,7 @@
       <a href="#hire">Trial</a>
       <a href="#pipeline">Pipeline</a>
     </nav>
-    <a class="btn btn-sm bar-cta js-hire" href="#contact" target="_blank" rel="noopener">Hire Daleel</a>
+    <a class="btn btn-wa btn-sm bar-wa js-talk" href="#contact" target="_blank" rel="noopener" aria-label="Talk to the Daleel team on WhatsApp"><i data-icon="wa-brand"></i><span>Talk to us</span></a>
     <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="sheet" aria-label="Open menu"><span></span><span></span></button>
   </div>
 </header>
@@ -65,7 +78,7 @@
       <h1 data-split>The AI agent that <em>multiplies</em> real estate agencies' revenue.</h1>
       <p class="lede">Daleel works beside every broker on WhatsApp, reads every listing in Dubai and models every unit in 3D.</p>
       <div class="row">
-        <a class="btn js-hire" href="#contact" target="_blank" rel="noopener"><i data-icon="whatsapp"></i>Hire Daleel</a>
+        <a class="btn js-wa" href="#contact" target="_blank" rel="noopener"><i data-icon="whatsapp"></i>Book a demo</a>
         <a class="btn btn-ghost" href="#walkthrough"><i data-icon="play"></i>Your AI in action</a>
       </div>
     </div>
@@ -207,6 +220,40 @@
         <div class="cell-txt"><h3>Speaks every language, forgets nothing</h3><p>Every client in their own language, every preference remembered.</p></div>
         <p class="langs" aria-hidden="true"><span>Hello</span><span lang="ar" dir="rtl">مرحبا</span><span lang="ru">Привет</span><span lang="zh">你好</span><span lang="fr">Bonjour</span><span lang="hi">नमस्ते</span></p>
       </article>
+    </div>
+  </div>
+</section>
+
+<!-- LIVE DEMO -->
+<section class="sec floor team" id="team" data-floor="Live demo" aria-labelledby="team-h">
+  <div class="aura aura-b" aria-hidden="true"><i></i><i></i></div>
+  <div class="wrap team-grid">
+    <div class="team-copy reveal">
+      <p class="eyebrow">Live demo</p>
+      <h2 id="team-h" data-split>See Daleel live on a <em>WhatsApp video call.</em></h2>
+      <p class="body">We’re available to answer all your questions first. 15 minutes, no commitment.</p>
+      <ul class="ticks" data-stagger>
+        <li><i data-icon="check"></i>The live demo of Daleel, on your phone</li>
+        <li><i data-icon="check"></i>How Daleel works beside your brokers</li>
+        <li><i data-icon="check"></i>Pricing and the free first month</li>
+      </ul>
+      <p class="tstatus js-status"><i></i><span></span></p>
+      <div class="row">
+        <a class="btn btn-wa js-videocall" href="#contact" target="_blank" rel="noopener"><i data-icon="wa-brand"></i>Request a 15-min video call</a>      </div>
+    </div>
+    <div class="tvc glass reveal" aria-label="Illustration of a WhatsApp video call with the Daleel team" role="img">
+      <div class="tvc-main">
+        <video class="tvc-video" id="tvc-video" src="/media/team-call.mp4" muted loop playsinline preload="metadata" poster="/media/team-call-poster.jpg" aria-hidden="true"></video>
+        <p class="tvc-chip"><i></i>Daleel team<time id="tvc-t">00:00</time></p>
+        <div class="tvc-self"><svg viewBox="0 0 100 120" aria-hidden="true" fill="currentColor"><circle cx="50" cy="46" r="20"/><path d="M14 120c3-26 18-40 36-40s33 14 36 40z"/></svg><span>You</span></div>
+        <div class="tvc-bubble">Hi! Happy to show you Daleel live. What would you like to see?</div>
+  <div class="tvc-ctrl" aria-hidden="true">
+          <i><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></i>
+          <i><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg></i>
+          <i class="end"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 9c-3.2 0-6.1 1-8.2 2.7-.5.4-.6 1.1-.3 1.7l1.2 2c.3.5 1 .7 1.5.5l2.6-1.1c.5-.2.8-.7.7-1.2l-.2-1.6c1.7-.5 3.7-.5 5.4 0l-.2 1.6c-.1.5.2 1 .7 1.2l2.6 1.1c.5.2 1.2 0 1.5-.5l1.2-2c.3-.6.2-1.3-.3-1.7C18.1 10 15.2 9 12 9z"/></svg></i>
+        </div>
+      </div>
+      <p class="tvc-foot"><span class="tvc-lock"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>End-to-end encrypted</span><span>WhatsApp video call · 15 min</span></p>
     </div>
   </div>
 </section>
@@ -366,6 +413,7 @@
       <a href="#calc">Revenue calculator</a>
       <a href="#hire">30-day trial and pricing</a>
       <a class="js-wa" href="#contact" target="_blank" rel="noopener">WhatsApp us</a>
+      <a href="agent.html">Agents: earn with Odysseus</a>
     </nav>
     <nav aria-label="Follow">
       <h3>Follow</h3>
