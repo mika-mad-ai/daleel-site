@@ -21,8 +21,8 @@ export async function initHero({ canvas, track, onProgress, onReady }) {
 
   const PARALLEL = small ? 8 : 12; // downloads at once
   const DECODES = 4; // decodes at once
-  const AHEAD = small ? 12 : 14; // decoded frames kept in the direction of travel
-  const BEHIND = 6;
+  const AHEAD = small ? 9 : 14; // decoded frames kept in the direction of travel
+  const BEHIND = small ? 4 : 6;
   const KEY = small ? 30 : 25; // every KEY-th frame stays decoded, so a fast flick always has something close
   const TAU = 110; // ms; how quickly the picture catches up with the scroll
 
@@ -46,11 +46,26 @@ export async function initHero({ canvas, track, onProgress, onReady }) {
   let dirty = true;
   let visible = true;
 
-  const inWindow = (i) => {
-    const d = (i - center) * travel;
-    return d <= AHEAD && d >= -BEHIND;
+  // Fast scrolling: the decoder cannot produce every frame in time, so it prepares one frame in every
+  // `stride` over a longer distance. The picture then advances in even steps instead of jumping to a keyframe.
+  let speed = 0; // frames travelled per screen refresh, smoothed
+  let stride = 1;
+  const STRIDES = [1, 2, 4, 6];
+  const UP = [2.2, 4, 7]; // speed above which the stride grows
+  const DOWN = [1.4, 2.8, 5]; // speed below which it comes back: the gap keeps it from flip-flopping
+  const strideFor = (v) => {
+    let k = STRIDES.indexOf(stride);
+    while (k < UP.length && v > UP[k]) k += 1;
+    while (k > 0 && v < DOWN[k - 1]) k -= 1;
+    return STRIDES[k];
   };
-  const wanted = (i) => i === drawn || isKey(i) || (visible && inWindow(i));
+  const near = (i) => {
+    const d = (i - center) * travel;
+    return d <= AHEAD * stride && d >= -BEHIND * stride;
+  };
+  // what to decode: one frame in every `stride`; what to keep: anything already decoded that is still near
+  const inWindow = (i) => near(i) && (stride === 1 || i % stride === 0);
+  const wanted = (i) => i === drawn || isKey(i) || (visible && near(i));
 
   // decode what the scroll is about to need, nearest first; release what it has left behind
   function pump() {
@@ -60,11 +75,11 @@ export async function initHero({ canvas, track, onProgress, onReady }) {
     if (decoding.size >= DECODES) return;
     const todo = [];
     if (visible) {
-      for (let d = 0; d <= AHEAD; d++) {
+      for (let d = 0; d <= AHEAD * stride; d++) {
         const a = center + d * travel;
         const b = center - d * travel;
-        if (a >= 0 && a < FRAMES) todo.push(a);
-        if (d > 0 && d <= BEHIND && b >= 0 && b < FRAMES) todo.push(b);
+        if (a >= 0 && a < FRAMES && inWindow(a)) todo.push(a);
+        if (d > 0 && b >= 0 && b < FRAMES && inWindow(b)) todo.push(b);
       }
     }
     for (let i = 0; i < FRAMES; i += KEY) todo.push(i);
@@ -93,28 +108,20 @@ export async function initHero({ canvas, track, onProgress, onReady }) {
     return best;
   };
 
-  let width = 1;
-  let height = 1;
-  function resize() {
-    const r = canvas.parentElement.getBoundingClientRect();
-    width = Math.max(1, r.width);
-    height = Math.max(1, r.height);
-    // never a bigger canvas than the frames can fill: CSS scales the rest, which costs nothing
-    const k = Math.min(Math.min(devicePixelRatio || 1, 2), 1 / Math.max(width / srcW, height / srcH));
-    canvas.width = Math.max(1, Math.round(width * k));
-    canvas.height = Math.max(1, Math.round(height * k));
+  // The canvas has one fixed size, the size of the frames, and CSS fits it to the screen (object-fit: cover).
+  // It is never resized after that: resizing wipes a canvas, and on phones the hero changes height all
+  // through the scroll as the browser's address bar slides in and out, which showed as white flashes.
+  function size() {
+    if (canvas.width !== srcW) canvas.width = srcW;
+    if (canvas.height !== srcH) canvas.height = srcH;
+    canvas.style.objectFit = 'cover';
     dirty = true;
   }
 
-  // cover-fit, like background-size: cover. One whole frame at a time: blending neighbours reads as blur.
+  // one whole frame at a time: blending neighbours reads as blur
   function draw(i) {
     const f = frames.get(i);
-    const iw = f.width || f.naturalWidth;
-    const ih = f.height || f.naturalHeight;
-    const cw = canvas.width;
-    const ch = canvas.height;
-    const s = Math.max(cw / iw, ch / ih);
-    ctx.drawImage(f, (cw - iw * s) / 2, (ch - ih * s) / 2, iw * s, ih * s);
+    try { ctx.drawImage(f, 0, 0, canvas.width, canvas.height); } catch { frames.delete(i); dirty = true; pump(); }
   }
 
   const target = () => {
@@ -127,9 +134,12 @@ export async function initHero({ canvas, track, onProgress, onReady }) {
   let lastP = -1;
   let lastT = 0;
   let debugP = null;
-  new ResizeObserver(resize).observe(canvas.parentElement);
   new IntersectionObserver((es) => { visible = es[0].isIntersecting; pump(); }, { rootMargin: '10% 0px' }).observe(track);
-  resize();
+  size();
+  // coming back to the tab: the browser may have dropped the picture while the page was in the background
+  const wake = () => { if (!document.hidden) { dirty = true; pump(); } };
+  document.addEventListener('visibilitychange', wake);
+  addEventListener('pageshow', wake);
 
   function frame(now) {
     requestAnimationFrame(frame);
@@ -143,7 +153,12 @@ export async function initHero({ canvas, track, onProgress, onReady }) {
       lastP = p;
       onProgress?.(p);
       const i = Math.round(p * (FRAMES - 1));
-      if (i !== center) { travel = i > center ? 1 : -1; center = i; pump(); }
+      speed = speed * 0.7 + Math.abs(i - center) * 0.3;
+      if (i !== center) { travel = i > center ? 1 : -1; center = i; stride = strideFor(speed); pump(); }
+    } else if (speed > 0.01) {
+      speed *= 0.7;
+      const st = strideFor(speed);
+      if (st !== stride) { stride = st; pump(); }
     }
     const best = nearest(center);
     if (best >= 0 && (best !== drawn || dirty)) { drawn = best; dirty = false; draw(best); }
@@ -165,7 +180,7 @@ export async function initHero({ canvas, track, onProgress, onReady }) {
     srcW = first.width || first.naturalWidth || srcW;
     srcH = first.height || first.naturalHeight || srcH;
     frames.set(0, first);
-    resize();
+    size();
   }
   p = target();
   center = Math.round(p * (FRAMES - 1));
@@ -187,5 +202,6 @@ export async function initHero({ canvas, track, onProgress, onReady }) {
   return {
     setProgressForDebug: (v) => { debugP = clamp01(v); dirty = true; },
     clearDebug: () => { debugP = null; dirty = true; },
+    frameShown: () => drawn, // for checks: which frame is on screen
   };
 }
