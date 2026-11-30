@@ -55,16 +55,6 @@ h4 { margin: 0; }
 }
 
 /* ---------- team: a WhatsApp video call ---------- */
-.team-grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
-.team-copy .body { margin-top: 20px; }
-.team-copy .ticks { margin: 28px 0 26px; }
-.team-copy .row { margin-top: 20px; }
-.tstatus { display: inline-flex; align-items: center; gap: 9px; font-size: 0.9rem; font-weight: 600; color: var(--mute); }
-.tstatus i { width: 8px; height: 8px; flex: none; border-radius: 50%; background: #b9b5ac; }
-.tstatus.on { color: #0f6e45; }
-.tstatus.on i { background: #1fae5b; box-shadow: 0 0 0 4px rgb(31 174 91 / 0.18); }
-.tstatus.mini { font-size: 0.82rem; margin-left: 4px; }
-@media (max-width: 900px) { .team-grid { grid-template-columns: minmax(0, 1fr); } .tvc { justify-self: center; } }
 
 /* ---------- how it works ---------- */
 .how-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
@@ -258,26 +248,6 @@ label.bad .inp { box-shadow: inset 0 0 0 1.5px #b3261e; }
 @media (max-width: 350px) { .ody { display: none; } }
 
 /* ---------- team: the call as a light glass card standing on two coral floors ---------- */
-.tvc { justify-self: end; width: 100%; max-width: 480px; padding: 12px 12px 14px; border-radius: 34px; color: var(--ink);
-  box-shadow: var(--glass-in), 0 15px 0 -7px #f8c8b3, 0 30px 0 -15px var(--ember), 0 70px 80px -52px rgb(60 74 120 / 0.55); }
-.tvc-main { position: relative; aspect-ratio: 4 / 4.4; overflow: hidden; border-radius: 24px; background: var(--clay-2); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.7); }
-.tvc-video { width: 100%; height: 100%; object-fit: cover; }
-.tvc-chip, .tvc-bubble, .tvc-ctrl, .tvc-self { -webkit-backdrop-filter: blur(16px) saturate(1.7); backdrop-filter: blur(16px) saturate(1.7); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.75), inset 0 1px 0 #fff, 0 12px 26px -14px rgb(20 24 40 / 0.55); }
-.tvc-chip { position: absolute; left: 12px; top: 12px; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px 8px 12px; border-radius: 999px; background: rgb(255 255 255 / 0.7); font-size: 0.84rem; font-weight: 600; }
-.tvc-chip i { width: 8px; height: 8px; border-radius: 50%; background: #1fae5b; animation: live 2.2s ease-out infinite; }
-@keyframes live { from { box-shadow: 0 0 0 0 rgb(31 174 91 / 0.5); } to { box-shadow: 0 0 0 9px rgb(31 174 91 / 0); } }
-.tvc-chip time { font-weight: 500; color: var(--ink-2); font-variant-numeric: tabular-nums; }
-.tvc-self { position: absolute; right: 12px; top: 12px; width: 20%; aspect-ratio: 5 / 6; overflow: hidden; border-radius: 16px; background: rgb(255 255 255 / 0.5); color: rgb(18 18 20 / 0.42); }
-.tvc-self svg { position: absolute; inset: auto 0 0 0; width: 100%; }
-.tvc-self span { position: absolute; left: 8px; top: 6px; font-size: 0.68rem; font-weight: 600; color: var(--ink-2); }
-.tvc-bubble { position: absolute; left: 12px; bottom: 82px; max-width: 78%; padding: 11px 15px; border-radius: 18px 18px 18px 6px; background: rgb(255 255 255 / 0.82); font-size: 0.92rem; line-height: 1.4; }
-.tvc-ctrl { position: absolute; left: 50%; bottom: 14px; translate: -50% 0; display: flex; gap: 8px; padding: 7px; border-radius: 999px; background: rgb(255 255 255 / 0.55); }
-.tvc-ctrl i { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: rgb(255 255 255 / 0.85); color: var(--ink); }
-.tvc-ctrl .end { background: #ea0038; color: #fff; }
-.tvc-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; padding: 12px 8px 0; font-size: 0.8rem; font-weight: 500; color: var(--mute); }
-.tvc-lock { display: inline-flex; align-items: center; gap: 6px; }
-@media (max-width: 900px) { .tvc { justify-self: center; margin-bottom: 20px; } }
-@media (prefers-reduced-motion: reduce) { .tvc-chip i { animation: none; } }
 
 /* ---------- what to say: three steps that light up in order ----------
    1 the name field glows and types sample names until the agent types their own,

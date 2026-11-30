@@ -16,6 +16,8 @@ const WHATSAPP_NUMBER = '971501305942'; // international format, digits only
 const DEMO_TEXT = "Hi Daleel team, I'd like to learn more about how you could help the brokers in my agency close more deals. Could we book a quick demo?";
 const HIRE_TEXT = "Hi Daleel team, I'd like to hire Daleel for my agency. What are the next steps?";
 const TALK_TEXT = 'Hi Daleel team, I have a question about Daleel for my agency.';
+const CALL_TEXT = "Hi Daleel team! I'd like a 15-min WhatsApp video call to see a live demo of Daleel for my agency.\nBest time for me: ";
+const TEAM_HOURS = { days: [1, 2, 3, 4, 5], from: 9, to: 19 }; // Dubai time, Monday = 1: when "Online now" shows
 const TRIAL_TEXT = "Hi Daleel team, I'd like to start the 30-day trial for my agency. What are the next steps?";
 // Free month: secure payment page (for example a Stripe Payment Link with a 30-day trial).
 // While this is empty, the form hands the request over to the Daleel team on WhatsApp instead.
@@ -46,6 +48,44 @@ $$('.js-hire').forEach((a) => { a.href = wa(HIRE_TEXT); });
 $$('.js-wa').forEach((a) => { a.href = wa(DEMO_TEXT); });
 $$('.js-trial').forEach((a) => { a.href = wa(TRIAL_TEXT); });
 $$('.js-talk').forEach((a) => { a.href = wa(TALK_TEXT); });
+$$('.js-videocall').forEach((a) => { a.href = wa(CALL_TEXT); });
+
+/* live demo section: team availability, and the call card (clip plays while on screen, the timer runs) */
+if (!document.body.classList.contains('page-agent') && $('.tvc')) {
+  const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const status = () => {
+    const d = new Date(Date.now() + 4 * 3600e3); // Dubai is UTC+4
+    const day = d.getUTCDay() || 7, h = d.getUTCHours() + d.getUTCMinutes() / 60;
+    const work = (x) => TEAM_HOURS.days.includes(x);
+    const from = `${String(TEAM_HOURS.from).padStart(2, '0')}:00`;
+    if (work(day) && h >= TEAM_HOURS.from && h < TEAM_HOURS.to) return { on: true, text: 'Online now · we reply in minutes' };
+    if (work(day) && h < TEAM_HOURS.from) return { on: false, text: `We reply today from ${from} (Dubai time)` };
+    for (let k = 1; k <= 7; k++) {
+      const x = ((day - 1 + k) % 7) + 1;
+      if (work(x)) return { on: false, text: `We reply ${k === 1 ? 'tomorrow' : `on ${DAYS[x % 7]}`} from ${from} (Dubai time)` };
+    }
+    return { on: false, text: 'We reply as soon as we can' };
+  };
+  const paintStatus = () => {
+    const st = status();
+    $$('.js-status').forEach((el) => { el.classList.toggle('on', st.on); $('span', el).textContent = st.text; });
+  };
+  paintStatus();
+  setInterval(paintStatus, 60000);
+  const clip = $('#tvc-video'), clock = $('#tvc-t');
+  let onScreen = false, sec = 0;
+  new IntersectionObserver((es) => {
+    onScreen = es[0].isIntersecting;
+    if (reduce) return;
+    if (onScreen) clip.play().catch(() => {}); else clip.pause();
+  }, { threshold: 0.2 }).observe(clip);
+  if (!reduce) setInterval(() => {
+    if (!onScreen) return;
+    sec += 1;
+    clock.textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+  }, 1000);
+}
+
 
 /* marketing analytics: the same dataLayer events as the live daleel.io, so the tags in the
    Google Tag Manager container (Google Analytics, TikTok, Meta) keep firing on the same triggers.
