@@ -342,4 +342,4 @@ label.bad .inp { box-shadow: inset 0 0 0 1.5px #b3261e; }
   .greet { display: none; }
   .page-agent .beat-1 .pill { margin-bottom: 16px; }
 }
-@media (prefers-reduced-motion: reduce) { .page-agent .hero-track { height: 100vh; height: 100dvh; } }
+@media (prefers-reduced-motion: reduce) { .page-agent .hero-track { height: 100vh; height: 100svh; } }

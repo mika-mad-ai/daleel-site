@@ -24,6 +24,7 @@ export async function initHero({ canvas, track, onProgress, onReady }) {
   const AHEAD = small ? 9 : 14; // decoded frames kept in the direction of travel
   const BEHIND = small ? 4 : 6;
   const KEY = small ? 30 : 25; // every KEY-th frame stays decoded, so a fast flick always has something close
+  const OPENING = 48; // frames after the starting position that download before anything else
   const TAU = 110; // ms; how quickly the picture catches up with the scroll
 
   const ctx = canvas.getContext('2d', { alpha: false });
@@ -124,9 +125,12 @@ export async function initHero({ canvas, track, onProgress, onReady }) {
     try { ctx.drawImage(f, 0, 0, canvas.width, canvas.height); } catch { frames.delete(i); dirty = true; pump(); }
   }
 
+  // Progress is measured against the height of the pinned stage, which never changes, and not against the
+  // window: on phones the window grows when the address bar slides away, which made the animation jump.
+  const stage = canvas.parentElement;
   const target = () => {
     const r = track.getBoundingClientRect();
-    const span = r.height - innerHeight;
+    const span = r.height - stage.offsetHeight;
     return span <= 0 ? 0 : clamp01(-r.top / span);
   };
 
@@ -189,10 +193,13 @@ export async function initHero({ canvas, track, onProgress, onReady }) {
   onReady?.();
   requestAnimationFrame((now) => { lastT = now; frame(now); });
 
-  // the rest: last frame and keyframes first, then every 10th, 5th, and all, several at a time
+  // the rest, several at a time: first the frames right after the current position, every one of them, so the
+  // first stretch of scroll is complete; then the last frame and keyframes, then every 10th, 5th, and all
   const order = [];
   const seen = new Set([0]);
   const add = (i) => { if (i >= 0 && i < FRAMES && !seen.has(i)) { seen.add(i); order.push(i); } };
+  for (let d = 1; d <= OPENING; d++) add(center + d);
+  for (let d = 1; d <= 8; d++) add(center - d);
   add(FRAMES - 1);
   for (const step of [KEY, 10, 5, 2, 1]) for (let i = 0; i < FRAMES; i += step) add(i);
   let next = 0;
