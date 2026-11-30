@@ -368,6 +368,20 @@ new ResizeObserver(railProgress).observe(rail);
   tower.append(svg, label);
   document.body.append(tower);
 
+  // the plates above each section look like something to press, so they are: a tap brings that section full screen
+  floors.forEach((sec) => {
+    const go = document.createElement('button');
+    go.type = 'button';
+    go.className = 'floor-go';
+    go.tabIndex = -1; // keyboard users already have the menu and the tower
+    go.setAttribute('aria-label', `Go to ${sec.dataset.floor}`);
+    go.addEventListener('click', () => {
+      scrollTo({ top: sec.getBoundingClientRect().top + scrollY, behavior: reduce ? 'auto' : 'smooth' });
+      track('section_plate_tap', { section: sec.id });
+    });
+    sec.prepend(go);
+  });
+
   const clamp = (v) => Math.min(1, Math.max(0, v));
   const ease = (t) => t * t * (3 - 2 * t);
   let lastY = -1, lastH = 0, current = -2;
@@ -389,6 +403,7 @@ new ResizeObserver(railProgress).observe(rail);
   bento?.addEventListener('pointerleave', () => { hoverPick = -1; paintCells(); });
   // a custom property is only written when its value changes (each write restyles the whole section)
   const vars = new WeakMap();
+  const pressable = new WeakMap();
   const setVar = (el, name, value) => {
     let m = vars.get(el);
     if (!m) { m = {}; vars.set(el, m); }
@@ -414,7 +429,11 @@ new ResizeObserver(railProgress).observe(rail);
       // plates grow as the section rises into view, then tuck away once it has landed
       const enter = ease(clamp((vh - top) / (vh * 0.45)));
       const tuck = ease(clamp((vh * 0.4 - top) / (vh * 0.3)));
-      setVar(el, '--plate', (enter * (1 - tuck)).toFixed(3));
+      const plate = enter * (1 - tuck);
+      setVar(el, '--plate', plate.toFixed(3));
+      // the plates can only be pressed while they are on screen
+      const on = plate > 0.3;
+      if (on !== pressable.get(el)) { pressable.set(el, on); el.classList.toggle('plate-on', on); }
     });
     // the film opens from a card to the full width of the page
     if (!reduce && stage) setVar(stage, '--open', ease(clamp((vh * 0.96 - stTop) / (vh * 0.6))).toFixed(3));

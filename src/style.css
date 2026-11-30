@@ -720,3 +720,9 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.12); }
 @media (max-width: 760px) {
   .team-copy .row .btn { flex: 1 1 100%; height: auto; min-height: 52px; padding-block: 12px; white-space: normal; text-align: center; }
 }
+
+/* ---------- the plates above each section are a control: tap to bring that section full screen ----------
+   Nothing is drawn for it: the plates keep their look. It only responds while the plates are showing. */
+.floor-go { position: absolute; z-index: 2; left: max(44px, 6%); right: max(44px, 6%); bottom: calc(100% - 10px); height: 50px; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: none; -webkit-tap-highlight-color: transparent; }
+.floor.plate-on .floor-go { pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) { .floor-go { display: none; } }
