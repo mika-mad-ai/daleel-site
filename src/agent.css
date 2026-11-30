@@ -322,7 +322,7 @@ label.bad .inp { box-shadow: inset 0 0 0 1.5px #b3261e; }
 @media (max-width: 980px) { .sign-grid { grid-template-columns: minmax(0, 1fr); } .contract-box { height: 68vh; min-height: 0; } }
 
 /* ---------- hero: the map animation of the main page, on a shorter scroll ---------- */
-.page-agent .hero-track { height: 270vh; }
+.page-agent .hero-track { height: 270vh; height: calc(var(--stage-h, 100vh) * 2.7); }
 .hero-failed.page-agent .hero-track { height: auto; }
 .page-agent .beat-1 { width: min(720px, 100% - 48px); }
 .page-agent .beat-1 h1 { font-size: clamp(2.6rem, 4.5vw, 4.4rem); text-wrap: nowrap; }
@@ -335,11 +335,11 @@ label.bad .inp { box-shadow: inset 0 0 0 1.5px #b3261e; }
 .in-hero-deep .hero .pay { opacity: 0; transform: translate3d(0, -12px, 0); pointer-events: none; transition-delay: 0s; }
 @media (max-width: 1000px) { .hero .pay { display: none; } }
 @media (max-width: 760px) {
-  .page-agent .hero-track { height: 230vh; height: 230svh; }
-  .page-agent .beat-1 h1 { font-size: clamp(2.1rem, 9.4vw, 2.9rem); text-wrap: balance; }
+  .page-agent .hero-track { height: 230vh; height: calc(var(--stage-h, 100svh) * 2.3); }
+  .page-agent .beat-1 h1 { font-size: clamp(2.1rem, 9.4vw, 2.9rem); text-wrap: wrap; }
   .page-agent .beat-1 .lede { margin-top: 14px; font-size: 1rem; }
   .page-agent .beat-1 .row { margin-top: 20px; }
   .greet { display: none; }
   .page-agent .beat-1 .pill { margin-bottom: 16px; }
 }
-@media (prefers-reduced-motion: reduce) { .page-agent .hero-track { height: 100vh; height: 100svh; } }
+@media (prefers-reduced-motion: reduce) { .page-agent .hero-track { height: 100vh; height: var(--stage-h, 100svh); } }

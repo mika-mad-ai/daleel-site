@@ -3,6 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Stage height, measured once. On phones the browser's bars slide away while scrolling and the window grows:
+       the hero must not follow that, or its text and the animation jump. It follows rotation and width changes only. -->
+  <script>(function(){var d=document.documentElement,w=0;function s(){w=window.innerWidth;d.style.setProperty('--stage-h',window.innerHeight+'px')}s();addEventListener('resize',function(){if(window.innerWidth!==w||!matchMedia('(pointer: coarse)').matches)s()});addEventListener('orientationchange',function(){setTimeout(s,300)})})();</script>
   <!-- Google Tag Manager -->
   <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
   new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],

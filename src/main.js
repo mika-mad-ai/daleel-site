@@ -153,7 +153,8 @@ import('./heroSequence.js')
     canvas: $('#city'),
     track: heroTrack,
     onProgress: setBeats,
-    onReady: () => document.body.classList.add('hero-ready'),
+    // the hero text shows once the first frame AND the fonts are there, so the headline never re-wraps on screen
+    onReady: () => Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise((res) => setTimeout(res, 1500))]).then(() => document.body.classList.add('hero-ready')),
   }))
   .then((api) => { window.__hero = api; })
   .catch((err) => {
