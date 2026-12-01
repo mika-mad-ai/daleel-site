@@ -10,6 +10,10 @@ import play from '@phosphor-icons/core/assets/fill/play-fill.svg?raw';
 import whatsapp from '@phosphor-icons/core/assets/regular/whatsapp-logo.svg?raw';
 import waBrand from 'simple-icons/icons/whatsapp.svg?raw';
 import lock from '@phosphor-icons/core/assets/regular/lock-simple.svg?raw';
+import linkedin from '@phosphor-icons/core/assets/regular/linkedin-logo.svg?raw';
+import youtube from '@phosphor-icons/core/assets/regular/youtube-logo.svg?raw';
+import instagram from '@phosphor-icons/core/assets/regular/instagram-logo.svg?raw';
+import xLogo from '@phosphor-icons/core/assets/regular/x-logo.svg?raw';
 
 /* ===== Settings you can edit ===== */
 const WHATSAPP_NUMBER = '971501305942'; // international format, digits only
@@ -35,7 +39,7 @@ window.dataLayer = window.dataLayer || [];
 const track = (event, data) => window.dataLayer.push({ event, ...data });
 
 /* icons (Phosphor) */
-const ICONS = { arrow, 'arrow-left': arrowLeft, check, sound, play, whatsapp, lock, 'wa-brand': waBrand };
+const ICONS = { arrow, 'arrow-left': arrowLeft, check, sound, play, whatsapp, lock, 'wa-brand': waBrand, linkedin, youtube, instagram, x: xLogo };
 $$('[data-icon]').forEach((el) => {
   el.innerHTML = ICONS[el.dataset.icon] || '';
   el.setAttribute('aria-hidden', 'true');
@@ -530,3 +534,12 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches && !reduce) {
     el.addEventListener('pointerleave', () => el.style.setProperty('--lit', '0'));
   });
 }
+
+/* FAQ page: a link to one question (#what-is-daleel) opens that answer */
+(() => {
+  const openTarget = () => {
+    const el = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (el && el.tagName === 'DETAILS') { el.open = true; el.scrollIntoView(); }
+  };
+  if (document.querySelector('.faq-page')) { openTarget(); addEventListener('hashchange', openTarget); }
+})();
