@@ -1,0 +1,57 @@
+# Daleel
+
+> Daleel is an AI real estate agent for Dubai that works beside every broker on WhatsApp: market research, investment reports, pitching, negotiation, follow-up and viewings. Daleel (دليل) means "the guide".
+
+Daleel works beside every broker in your agency, on WhatsApp. It reads every sale, rental and listing in Dubai, models every unit in 3D, ranks the best deals, negotiates, follows up and books viewings.
+
+## What Daleel does
+- **Sees inside every apartment.** The whole city modelled in 3D: every interior, every view.
+- **Researches anything you ask.** Every source in Dubai, one WhatsApp message away. Daleel answers with the proof.
+- **Finds the deal first.** The moment a property is listed anywhere, Daleel checks it. A good deal is matched to your brokers' clients before anyone else sees it.
+- **Closes deals on WhatsApp.** Listings, price checks, viewings and offers, right in the chat clients already use.
+- **Knows every neighbourhood.** Travel time to any school, hospital or park, off-peak and at rush hour.
+- **Speaks every language, forgets nothing.** Every client in their own language, every preference remembered.
+
+## From a buyer's request to a signed offer
+The broker opens and closes. Daleel runs everything in between.
+1. **Sends a buyer request.** The broker forwards the brief on WhatsApp. That is the whole handover.
+2. **Scans the market.** Every listing, sale and rental contract in Dubai, checked against the brief.
+3. **Models every unit.** Layout, floor, view, and whatever could ever block that view.
+4. **Ranks the deals.** Sorted on net yield, price history and fit with the client.
+5. **Sends the report.** The best match and the full report, sent to the client as a tracked link.
+6. **Negotiates with the seller's agent.** It opens with what the building really sold for.
+7. **Books the viewing.** One slot that works for the buyer, the seller and the broker.
+8. **Signs the offer.** Daleel prepares the offer. The broker closes.
+
+## A broker alone, and a broker with Daleel
+- Drops leads → Never drops one
+- Up and down → Always consistent
+- Months to ramp up → Ready day one
+- Hours of research → Seconds
+- A few buildings → All of Dubai
+- Leaves with clients → Book stays yours
+
+## Pricing and trial
+- First month free, nothing charged for 30 days.
+- Launch offer: AED 1,000 a month per user for the first year.
+- Agency-wide access: contact the team.
+- 0 commission taken on any deal.
+
+## Questions agencies ask
+- **What is Daleel?** Daleel is an AI real estate agent for Dubai. It works beside every broker in your agency, on WhatsApp: it reads every sale, rental and listing in Dubai, models every unit in 3D, ranks the best deals, negotiates, follows up and books viewings.
+- **Does Daleel replace brokers?** No. The broker opens and closes; Daleel runs everything in between. The broker forwards the buyer's brief and signs the offer. Daleel does the research, the report, the negotiation with the seller's agent, the follow-up and the viewing booking.
+- **How do brokers use Daleel?** On WhatsApp. The broker forwards a client's request and that is the whole handover. There is nothing to install.
+- **Which data does Daleel use?** DLD transactions, rental contracts, mortgage records, live portals, off-plan inventory, floor plans and zoning plans. Daleel answers with the proof.
+- **How much does Daleel cost?** The first month is free and nothing is charged for 30 days. Launch offer: AED 1,000 a month per user for the first year. For agency-wide access, talk to us. Daleel takes 0 commission on any deal.
+- **How fast can my agency start?** Daleel is live on WhatsApp within 24 hours. On day one your brokers forward their first clients.
+- **Which languages does Daleel speak?** Every client is answered in their own language, including English, Arabic, Russian, Chinese, French and Hindi, and every preference is remembered.
+- **Can I see Daleel live before deciding?** Yes. Request a 15-minute WhatsApp video call: we show you Daleel live and answer your questions, with no commitment.
+
+## For real estate agents: the Odysseus programme
+Introduce Daleel, the AI real estate agent, to your agency director. If they sign, you earn 20% of every monthly payment for the first 12 months. One meeting. Sign the introducer agreement online. Details and the introducer agreement: https://agent.daleel.io/
+
+## Company
+- Daleel Technology Limited, DIFC Commercial Licence CL13096, Gate Avenue, Dubai International Financial Centre, Dubai, UAE.
+- Website: https://daleel.io/
+- Contact: WhatsApp +971 50 130 5942, admin@daleel.io
+- LinkedIn: https://www.linkedin.com/company/daleel-io/ · X: https://x.com/daleel_io · Instagram: https://www.instagram.com/daleel.io/

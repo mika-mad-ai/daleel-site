@@ -726,3 +726,24 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.12); }
 .floor-go { position: absolute; z-index: 2; left: max(44px, 6%); right: max(44px, 6%); bottom: calc(100% - 10px); height: 50px; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: none; -webkit-tap-highlight-color: transparent; }
 .floor.plate-on .floor-go { pointer-events: auto; }
 @media (prefers-reduced-motion: reduce) { .floor-go { display: none; } }
+
+/* film header: like every other section, the summary sits under the title, then its button.
+   On wide screens the block is as wide as the film below it, so they share the same left edge. */
+.film-head { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 0; }
+.film-side .body { margin: 20px 0 26px; }
+@media (min-width: 901px) {
+  .film > .wrap { width: min(100% - 48px, (var(--stage-h, 100svh) - var(--bar-h) - 44px) * 4 / 3); }
+}
+
+/* ---------- questions (both pages) ---------- */
+.on-clay { background: var(--clay); }
+.eyebrow-center { justify-content: center; }
+.faq { max-width: 900px; margin-inline: auto; }
+.faq details { box-shadow: 0 1px 0 #d9d5cc; }
+.faq summary { display: flex; justify-content: space-between; gap: 24px; padding: 24px 0; cursor: pointer; list-style: none; font-family: var(--display); font-weight: 400; font-size: clamp(1.12rem, 2vw, 1.5rem); letter-spacing: -0.02em; line-height: 1.2; transition: color 0.3s; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: ""; flex: none; width: 15px; height: 15px; margin-top: 0.3em; background: linear-gradient(currentColor, currentColor) center / 100% 1.6px no-repeat, linear-gradient(currentColor, currentColor) center / 1.6px 100% no-repeat; transition: transform 0.45s var(--ease); }
+.faq details[open] summary { color: var(--ember-ink); }
+.faq details[open] summary::after { transform: rotate(45deg); }
+.faq details p { max-width: 72ch; padding: 0 44px 26px 0; color: var(--ink-2); }
+@media (max-width: 560px) { .faq details p { padding-right: 0; } }
