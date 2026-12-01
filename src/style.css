@@ -751,10 +751,11 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.12); }
 /* ---------- questions: answers with lists and links, link to the full page, social icons ---------- */
 .faq summary h3 { font: inherit; letter-spacing: inherit; margin: 0; }
 .faq details ol { list-style: decimal; max-width: 72ch; margin: -12px 0 26px; padding: 0 44px 0 1.3em; color: var(--ink-2); display: grid; gap: 8px; }
-.faq details p a, .faq-end p a { color: var(--ember-ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; overflow-wrap: anywhere; }
+.faq details p a { color: var(--ember-ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; overflow-wrap: anywhere; }
 .faq-more { display: flex; justify-content: center; margin-top: 40px; }
 .foot nav a:has(.ic) { display: inline-flex; align-items: center; gap: 8px; }
-.foot nav a .ic { font-size: 1.1em; }
+.foot nav a .ic { display: flex; }
+.foot nav a .ic svg { width: 15px; height: 15px; fill: currentColor; }
 
 /* ---------- the FAQ page ---------- */
 .faq-page { padding: calc(var(--bar-h) + clamp(40px, 7vw, 96px)) 0 clamp(72px, 9vw, 128px); }
