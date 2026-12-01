@@ -720,3 +720,54 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.12); }
 @media (max-width: 760px) {
   .team-copy .row .btn { flex: 1 1 100%; height: auto; min-height: 52px; padding-block: 12px; white-space: normal; text-align: center; }
 }
+
+/* ---------- the plates above each section are a control: tap to bring that section full screen ----------
+   Nothing is drawn for it: the plates keep their look. It only responds while the plates are showing. */
+.floor-go { position: absolute; z-index: 2; left: max(44px, 6%); right: max(44px, 6%); bottom: calc(100% - 10px); height: 50px; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: none; -webkit-tap-highlight-color: transparent; }
+.floor.plate-on .floor-go { pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) { .floor-go { display: none; } }
+
+/* film header: like every other section, the summary sits under the title, then its button.
+   On wide screens the block is as wide as the film below it, so they share the same left edge. */
+.film-head { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 0; }
+.film-side .body { margin: 20px 0 26px; }
+@media (min-width: 901px) {
+  .film > .wrap { width: min(100% - 48px, (var(--stage-h, 100svh) - var(--bar-h) - 44px) * 4 / 3); }
+}
+
+/* ---------- questions (both pages) ---------- */
+.on-clay { background: var(--clay); }
+.eyebrow-center { justify-content: center; }
+.faq { max-width: 900px; margin-inline: auto; }
+.faq details { box-shadow: 0 1px 0 #d9d5cc; }
+.faq summary { display: flex; justify-content: space-between; gap: 24px; padding: 24px 0; cursor: pointer; list-style: none; font-family: var(--display); font-weight: 400; font-size: clamp(1.12rem, 2vw, 1.5rem); letter-spacing: -0.02em; line-height: 1.2; transition: color 0.3s; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: ""; flex: none; width: 15px; height: 15px; margin-top: 0.3em; background: linear-gradient(currentColor, currentColor) center / 100% 1.6px no-repeat, linear-gradient(currentColor, currentColor) center / 1.6px 100% no-repeat; transition: transform 0.45s var(--ease); }
+.faq details[open] summary { color: var(--ember-ink); }
+.faq details[open] summary::after { transform: rotate(45deg); }
+.faq details p { max-width: 72ch; padding: 0 44px 26px 0; color: var(--ink-2); }
+@media (max-width: 560px) { .faq details p { padding-right: 0; } }
+
+/* ---------- questions: answers with lists and links, link to the full page, social icons ---------- */
+.faq summary h3 { font: inherit; letter-spacing: inherit; margin: 0; }
+.faq details ol { list-style: decimal; max-width: 72ch; margin: -12px 0 26px; padding: 0 44px 0 1.3em; color: var(--ink-2); display: grid; gap: 8px; }
+.faq details p a { color: var(--ember-ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; overflow-wrap: anywhere; }
+.faq-more { display: flex; justify-content: center; margin-top: 40px; }
+.foot nav a:has(.ic) { display: inline-flex; align-items: center; gap: 8px; }
+.foot nav a .ic { display: flex; }
+.foot nav a .ic svg { width: 15px; height: 15px; fill: currentColor; }
+
+/* ---------- the FAQ page ---------- */
+.faq-page { padding: calc(var(--bar-h) + clamp(40px, 7vw, 96px)) 0 clamp(72px, 9vw, 128px); }
+.faq-page > .wrap { max-width: 900px; }
+.faq-top h1 { font-size: clamp(2.3rem, 5.4vw, 4.2rem); margin: 18px 0 20px; }
+.crumbs { display: flex; gap: 10px; font-size: 0.9rem; color: var(--mute); }
+.crumbs a:hover { color: var(--ember-ink); }
+.faq-date { font-size: 0.92rem; color: var(--mute); }
+.faq-toc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 32px; }
+.faq-toc a { padding: 8px 14px; border-radius: 999px; font-size: 0.93rem; font-weight: 500; color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--line); transition: color 0.2s, box-shadow 0.2s; }
+.faq-toc a:hover { color: var(--ember-ink); box-shadow: inset 0 0 0 1px currentColor; }
+.faq-sec { margin-top: clamp(56px, 7vw, 96px); scroll-margin-top: calc(var(--bar-h) + 16px); }
+.faq-sec h2 { font-size: clamp(1.7rem, 3.4vw, 2.6rem); margin-bottom: 12px; }
+.faq-sec details { scroll-margin-top: calc(var(--bar-h) + 16px); }
+.faq-end { margin-top: clamp(56px, 7vw, 96px); display: grid; justify-items: center; gap: 16px; text-align: center; color: var(--ink-2); }

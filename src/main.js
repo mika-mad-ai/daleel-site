@@ -10,6 +10,11 @@ import play from '@phosphor-icons/core/assets/fill/play-fill.svg?raw';
 import whatsapp from '@phosphor-icons/core/assets/regular/whatsapp-logo.svg?raw';
 import waBrand from 'simple-icons/icons/whatsapp.svg?raw';
 import lock from '@phosphor-icons/core/assets/regular/lock-simple.svg?raw';
+import youtube from 'simple-icons/icons/youtube.svg?raw';
+import instagram from 'simple-icons/icons/instagram.svg?raw';
+import xLogo from 'simple-icons/icons/x.svg?raw';
+// LinkedIn's mark is no longer shipped by simple-icons
+const linkedin = '<svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>';
 
 /* ===== Settings you can edit ===== */
 const WHATSAPP_NUMBER = '971501305942'; // international format, digits only
@@ -35,7 +40,7 @@ window.dataLayer = window.dataLayer || [];
 const track = (event, data) => window.dataLayer.push({ event, ...data });
 
 /* icons (Phosphor) */
-const ICONS = { arrow, 'arrow-left': arrowLeft, check, sound, play, whatsapp, lock, 'wa-brand': waBrand };
+const ICONS = { arrow, 'arrow-left': arrowLeft, check, sound, play, whatsapp, lock, 'wa-brand': waBrand, linkedin, youtube, instagram, x: xLogo };
 $$('[data-icon]').forEach((el) => {
   el.innerHTML = ICONS[el.dataset.icon] || '';
   el.setAttribute('aria-hidden', 'true');
@@ -368,6 +373,20 @@ new ResizeObserver(railProgress).observe(rail);
   tower.append(svg, label);
   document.body.append(tower);
 
+  // the plates above each section look like something to press, so they are: a tap brings that section full screen
+  floors.forEach((sec) => {
+    const go = document.createElement('button');
+    go.type = 'button';
+    go.className = 'floor-go';
+    go.tabIndex = -1; // keyboard users already have the menu and the tower
+    go.setAttribute('aria-label', `Go to ${sec.dataset.floor}`);
+    go.addEventListener('click', () => {
+      scrollTo({ top: sec.getBoundingClientRect().top + scrollY, behavior: reduce ? 'auto' : 'smooth' });
+      track('section_plate_tap', { section: sec.id });
+    });
+    sec.prepend(go);
+  });
+
   const clamp = (v) => Math.min(1, Math.max(0, v));
   const ease = (t) => t * t * (3 - 2 * t);
   let lastY = -1, lastH = 0, current = -2;
@@ -389,6 +408,7 @@ new ResizeObserver(railProgress).observe(rail);
   bento?.addEventListener('pointerleave', () => { hoverPick = -1; paintCells(); });
   // a custom property is only written when its value changes (each write restyles the whole section)
   const vars = new WeakMap();
+  const pressable = new WeakMap();
   const setVar = (el, name, value) => {
     let m = vars.get(el);
     if (!m) { m = {}; vars.set(el, m); }
@@ -414,7 +434,11 @@ new ResizeObserver(railProgress).observe(rail);
       // plates grow as the section rises into view, then tuck away once it has landed
       const enter = ease(clamp((vh - top) / (vh * 0.45)));
       const tuck = ease(clamp((vh * 0.4 - top) / (vh * 0.3)));
-      setVar(el, '--plate', (enter * (1 - tuck)).toFixed(3));
+      const plate = enter * (1 - tuck);
+      setVar(el, '--plate', plate.toFixed(3));
+      // the plates can only be pressed while they are on screen
+      const on = plate > 0.3;
+      if (on !== pressable.get(el)) { pressable.set(el, on); el.classList.toggle('plate-on', on); }
     });
     // the film opens from a card to the full width of the page
     if (!reduce && stage) setVar(stage, '--open', ease(clamp((vh * 0.96 - stTop) / (vh * 0.6))).toFixed(3));
@@ -511,3 +535,12 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches && !reduce) {
     el.addEventListener('pointerleave', () => el.style.setProperty('--lit', '0'));
   });
 }
+
+/* FAQ page: a link to one question (#what-is-daleel) opens that answer */
+(() => {
+  const openTarget = () => {
+    const el = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (el && el.tagName === 'DETAILS') { el.open = true; el.scrollIntoView(); }
+  };
+  if (document.querySelector('.faq-page')) { openTarget(); addEventListener('hashchange', openTarget); }
+})();
