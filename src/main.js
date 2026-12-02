@@ -24,9 +24,10 @@ const TALK_TEXT = 'Hi Daleel team, I have a question about Daleel for my agency.
 const CALL_TEXT = "Hi Daleel team! I'd like a 15-min WhatsApp video call to see a live demo of Daleel for my agency.\nBest time for me: ";
 const TEAM_HOURS = { days: [1, 2, 3, 4, 5], from: 9, to: 19 }; // Dubai time, Monday = 1: when "Online now" shows
 const TRIAL_TEXT = "Hi Daleel team, I'd like to start the 30-day trial for my agency. What are the next steps?";
-// Free month: secure payment page (for example a Stripe Payment Link with a 30-day trial).
-// While this is empty, the form hands the request over to the Daleel team on WhatsApp instead.
-const TRIAL_CHECKOUT_URL = '';
+// Free month: where the WhatsApp numbers are saved. Web app address of server/lead-intake.gs (Google Apps Script),
+// which adds one row per number to the "Free month requests" tab of the team's Google Sheet.
+const LEAD_URL = 'https://script.google.com/macros/s/AKfycbz3jkVdYQCOlKB8p1cnV6ttgr8PEnA6J41hh5JkrOtmxs0KsM-baO0SfJi8w5DZK70/exec';
+const GA4_ID = 'G-LM3SLQHJ9M'; // Google Analytics property that counts the conversion
 const PRICE_LIST = 30000;
 const PRICE_CASE = 18000;
 /* ================================= */
@@ -337,6 +338,9 @@ new ResizeObserver(railProgress).observe(rail);
   const NS = 'http://www.w3.org/2000/svg';
   const A = 20, B = 9, T = 5, STEP = 9, N = floors.length;
   const H = (N - 1) * STEP + 2 * B + T;
+  // Direction of the tower. Top-down: the first section is the top floor and the lit floor goes down as the page
+  // scrolls down. Add ?tower=up to the address to see the other way (first section at the bottom, the tower rises).
+  const TOP_DOWN = new URLSearchParams(location.search).get('tower') !== 'up';
   const tower = document.createElement('nav');
   tower.className = 'tower';
   tower.setAttribute('aria-label', 'Page sections');
@@ -347,7 +351,7 @@ new ResizeObserver(railProgress).observe(rail);
   const label = document.createElement('span');
   label.className = 'tower-label';
   const plates = floors.map((sec, k) => {
-    const y = (N - 1 - k) * STEP;
+    const y = (TOP_DOWN ? k : N - 1 - k) * STEP;
     const a = document.createElementNS(NS, 'a');
     a.setAttribute('href', `#${sec.id}`);
     a.setAttribute('aria-label', sec.dataset.floor);
@@ -367,7 +371,8 @@ new ResizeObserver(railProgress).observe(rail);
     a.addEventListener('pointerleave', () => tower.classList.remove('show-label'));
     a.addEventListener('focus', () => { label.textContent = sec.dataset.floor; label.style.top = `${y + 16 + B}px`; tower.classList.add('show-label'); });
     a.addEventListener('blur', () => tower.classList.remove('show-label'));
-    svg.append(a);
+    // upper floors are drawn over the ones below them
+    if (TOP_DOWN) svg.prepend(a); else svg.append(a);
     return a;
   });
   tower.append(svg, label);
@@ -399,6 +404,9 @@ new ResizeObserver(railProgress).observe(rail);
     if (pick === painted) return;
     painted = pick;
     cells.forEach((c, i) => c.classList.toggle('is-active', i === pick));
+    // the tile that is put forward plays its animation from the start (the looping one is left running)
+    const v = pick >= 0 && !reduce ? $('.cell-video:not([data-loop])', cells[pick]) : null;
+    if (v) { v.currentTime = 0; v.play().catch(() => {}); }
   };
   cells.forEach((c, i) => {
     c.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') { hoverPick = i; paintCells(); } });
@@ -459,33 +467,82 @@ new ResizeObserver(railProgress).observe(rail);
   requestAnimationFrame(tick);
 })();
 
-/* free month: WhatsApp number, then the payment step */
+/* free month: the WhatsApp number goes to the team's sheet, then the conversion is counted.
+   The number is only ever sent to that sheet: never to analytics, never in an address, never stored in the browser. */
 (() => {
-  const form = $('#startForm');
-  const input = $('#waNumber');
-  const error = $('#waError');
-  const done = $('#startDone');
-  if (!form) return;
+  // campaign of the landing page, kept for the visit so it survives a change of page
+  const KEY = 'daleel_campaign';
+  try {
+    const q = new URLSearchParams(location.search);
+    const got = { source: q.get('utm_source') || '', medium: q.get('utm_medium') || '', campaign: q.get('utm_campaign') || '' };
+    if (!sessionStorage.getItem(KEY) && (got.source || got.medium || got.campaign)) sessionStorage.setItem(KEY, JSON.stringify(got));
+  } catch { /* private mode: the campaign is simply not kept */ }
+  const campaign = () => { try { return JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch { return {}; } };
+
+  function gtag() { window.dataLayer.push(arguments); } // eslint-disable-line prefer-rest-params
+  let counted = false; // one conversion per page view
   const clean = (v) => v.replace(/[^\d+]/g, '').replace(/(?!^)\+/g, '');
   const valid = (v) => /^\+?\d{9,15}$/.test(v);
-  const setError = (on) => { error.hidden = !on; input.setAttribute('aria-invalid', on ? 'true' : 'false'); form.classList.toggle('has-error', on); };
-  input.addEventListener('input', () => { if (!error.hidden && valid(clean(input.value))) setError(false); });
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const number = clean(input.value);
-    if (!valid(number)) { setError(true); input.focus(); return; }
-    setError(false);
-    track('free_month_submit', { payment_step: TRIAL_CHECKOUT_URL ? 'checkout' : 'whatsapp' });
-    if (TRIAL_CHECKOUT_URL) {
-      done.textContent = 'Taking you to the secure payment step.';
-      done.hidden = false;
-      window.location.href = TRIAL_CHECKOUT_URL;
-      return;
-    }
-    const text = `Hi Daleel team, I'd like to start my free month. My WhatsApp number is ${number}. Please send me the link to add a payment method.`;
-    window.open(wa(text), '_blank', 'noopener');
-    done.textContent = 'WhatsApp is opening with your request. Send the message and we will reply with the payment link.';
-    done.hidden = false;
+
+  $$('form[data-lead]').forEach((form) => {
+    const input = $('input[name="whatsapp"]', form);
+    const trap = $('input[name="company"]', form); // hidden from people; only robots fill it
+    const button = $('button[type="submit"]', form);
+    const label = $('span', button) || button;
+    const error = $('.error', form);
+    const done = $('.lead-done', form);
+    const fail = $('.lead-fail', form);
+    const where = form.dataset.lead;
+    const idle = label.textContent;
+    let sending = false;
+
+    const setError = (on) => { error.hidden = !on; input.setAttribute('aria-invalid', on ? 'true' : 'false'); form.classList.toggle('has-error', on); };
+    const succeed = () => { form.classList.add('is-done'); done.hidden = false; fail.hidden = true; };
+    const busy = (on) => { sending = on; button.disabled = on; label.textContent = on ? 'Sending…' : idle; };
+    input.addEventListener('input', () => { if (!error.hidden && valid(clean(input.value))) setError(false); });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (sending || form.classList.contains('is-done')) return;
+      if (trap && trap.value) { succeed(); return; }
+      const number = clean(input.value);
+      if (!valid(number)) { setError(true); input.focus(); return; }
+      setError(false);
+      fail.hidden = true;
+      busy(true);
+      const c = campaign();
+      const data = {
+        whatsapp: number,
+        page: location.origin + location.pathname,
+        referrer: document.referrer,
+        source: c.source || '', medium: c.medium || '', campaign: c.campaign || '',
+        language: document.documentElement.lang || navigator.language || '',
+        device: innerWidth < 720 ? 'mobile' : innerWidth < 1100 ? 'tablet' : 'desktop',
+      };
+      let answer = null;
+      try {
+        const stop = new AbortController();
+        const timer = setTimeout(() => stop.abort(), 20000);
+        // text/plain: Apps Script cannot answer the preflight that application/json would trigger
+        const res = await fetch(LEAD_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data), signal: stop.signal });
+        clearTimeout(timer);
+        answer = await res.json();
+      } catch { answer = null; }
+      busy(false);
+      if (answer && answer.ok === true) {
+        succeed();
+        if (!counted) {
+          counted = true;
+          gtag('event', 'generate_lead', { method: 'whatsapp_form', form_location: where, send_to: GA4_ID });
+          track('free_month_lead', { form_location: where });
+        }
+      } else if (answer && answer.error === 'number') {
+        setError(true);
+        input.focus();
+      } else {
+        fail.hidden = false;
+      }
+    });
   });
 })();
 
@@ -543,4 +600,17 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches && !reduce) {
     if (el && el.tagName === 'DETAILS') { el.open = true; el.scrollIntoView(); }
   };
   if (document.querySelector('.faq-page')) { openTarget(); addEventListener('hashchange', openTarget); }
+})();
+
+/* abilities: a tile's animation plays each time the tile is put forward (by the scroll or the pointer), then rests
+   on its last frame: see paintCells. The languages tile loops while it is on screen. Reduced motion: the poster only. */
+(() => {
+  const loops = $$('.cell-video[data-loop]');
+  if (!loops.length || reduce) return;
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(({ target: v, isIntersecting }) => {
+      if (isIntersecting) { v.loop = true; v.play().catch(() => {}); } else v.pause();
+    });
+  }, { threshold: 0.4 });
+  loops.forEach((v) => io.observe(v));
 })();

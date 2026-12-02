@@ -771,3 +771,42 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.12); }
 .faq-sec h2 { font-size: clamp(1.7rem, 3.4vw, 2.6rem); margin-bottom: 12px; }
 .faq-sec details { scroll-margin-top: calc(var(--bar-h) + 16px); }
 .faq-end { margin-top: clamp(56px, 7vw, 96px); display: grid; justify-items: center; gap: 16px; text-align: center; color: var(--ink-2); }
+
+/* ---------- free month: the number form in the trial panel, and the states shared with the one at the top ---------- */
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.lead { margin-top: 4px; }
+.lead-fields { display: grid; gap: 10px; }
+.lead label { font-size: 0.9rem; font-weight: 500; color: var(--ink-2); }
+.lead input[type="tel"] { width: 100%; height: 56px; padding: 0 22px; border: 0; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); outline: none; font-family: var(--display); font-size: 1.12rem; letter-spacing: -0.01em; color: var(--ink); transition: box-shadow 0.2s; }
+.lead input[type="tel"]::placeholder { color: #8a877f; font-weight: 300; }
+.lead input[type="tel"]:focus-visible { box-shadow: inset 0 0 0 1.5px var(--ember), 0 0 0 4px rgb(223 63 0 / 0.1); }
+.lead.has-error input[type="tel"] { box-shadow: inset 0 0 0 1.5px #b3261e; }
+.lead .error { font-size: 0.88rem; font-weight: 500; color: #b3261e; }
+.lead .btn { margin-top: 4px; }
+.lead .btn[disabled], .prompt-go[disabled] { opacity: 0.65; cursor: default; }
+.lead-alt { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 6px; font-size: 0.92rem; font-weight: 500; color: var(--ink-2); transition: color 0.2s; }
+.lead-alt:hover { color: var(--ember-ink); }
+.lead-alt .ic { display: flex; color: #1fa855; }
+.lead-alt .ic svg { width: 17px; height: 17px; fill: currentColor; }
+.lead-done { font-family: var(--display); font-size: 1.2rem; font-weight: 400; letter-spacing: -0.02em; line-height: 1.3; color: var(--ember-ink); }
+.lead-fail { margin-top: 12px; font-size: 0.92rem; font-weight: 500; color: #b3261e; }
+.lead-fail a { text-decoration: underline; text-underline-offset: 3px; }
+.lead.is-done .lead-fields, .start-form.is-done .prompt { display: none; }
+.start-form .lead-done { font-size: clamp(1.15rem, 2.2vw, 1.5rem); margin-top: 0; text-align: center; }
+.start-form .lead-fail { margin-top: 16px; }
+
+/* ---------- abilities: every tile carries an animation above its text ---------- */
+.bento .cell-vid { flex-direction: column; justify-content: flex-start; background: var(--tone, var(--clay)); }
+.cell-vid .cell-media { position: relative; flex: 1 1 auto; min-height: 210px; }
+.cell-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, 50% 50%); display: block; }
+.cell-vid .cell-media::after { content: ""; position: absolute; inset: auto 0 0 0; height: 56px; background: linear-gradient(0deg, var(--tone, var(--clay)), transparent); pointer-events: none; }
+.cell-vid .cell-txt { flex: none; padding-top: 14px; }
+.tone-photo { --tone: var(--clay); --pos: 22% 50%; }
+.tone-cream { --tone: #fef5ec; }
+.tone-map { --tone: #e0dcd1; --pos: 50% 30%; }
+.tone-white { --tone: #fff; --pos: 0% 30%; }
+.cell-ember.cell-vid { --tone: #d1440c; }
+.cell-dark { --tone: #211616; --pos: 50% 78%; color: #fff; }
+.cell-dark .cell-txt p { color: rgb(255 255 255 / 0.82); }
+.bento .cell-dark.is-active h3 { color: #ffb596; }
+.bento { grid-auto-rows: minmax(330px, auto); }
