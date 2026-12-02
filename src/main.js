@@ -24,9 +24,10 @@ const TALK_TEXT = 'Hi Daleel team, I have a question about Daleel for my agency.
 const CALL_TEXT = "Hi Daleel team! I'd like a 15-min WhatsApp video call to see a live demo of Daleel for my agency.\nBest time for me: ";
 const TEAM_HOURS = { days: [1, 2, 3, 4, 5], from: 9, to: 19 }; // Dubai time, Monday = 1: when "Online now" shows
 const TRIAL_TEXT = "Hi Daleel team, I'd like to start the 30-day trial for my agency. What are the next steps?";
-// Free month: secure payment page (for example a Stripe Payment Link with a 30-day trial).
-// While this is empty, the form hands the request over to the Daleel team on WhatsApp instead.
-const TRIAL_CHECKOUT_URL = '';
+// Free month: where the WhatsApp numbers are saved. Web app address of server/lead-intake.gs (Google Apps Script),
+// which adds one row per number to the "Free month requests" tab of the team's Google Sheet.
+const LEAD_URL = 'https://script.google.com/macros/s/AKfycbz3jkVdYQCOlKB8p1cnV6ttgr8PEnA6J41hh5JkrOtmxs0KsM-baO0SfJi8w5DZK70/exec';
+const GA4_ID = 'G-LM3SLQHJ9M'; // Google Analytics property that counts the conversion
 const PRICE_LIST = 30000;
 const PRICE_CASE = 18000;
 /* ================================= */
@@ -459,33 +460,82 @@ new ResizeObserver(railProgress).observe(rail);
   requestAnimationFrame(tick);
 })();
 
-/* free month: WhatsApp number, then the payment step */
+/* free month: the WhatsApp number goes to the team's sheet, then the conversion is counted.
+   The number is only ever sent to that sheet: never to analytics, never in an address, never stored in the browser. */
 (() => {
-  const form = $('#startForm');
-  const input = $('#waNumber');
-  const error = $('#waError');
-  const done = $('#startDone');
-  if (!form) return;
+  // campaign of the landing page, kept for the visit so it survives a change of page
+  const KEY = 'daleel_campaign';
+  try {
+    const q = new URLSearchParams(location.search);
+    const got = { source: q.get('utm_source') || '', medium: q.get('utm_medium') || '', campaign: q.get('utm_campaign') || '' };
+    if (!sessionStorage.getItem(KEY) && (got.source || got.medium || got.campaign)) sessionStorage.setItem(KEY, JSON.stringify(got));
+  } catch { /* private mode: the campaign is simply not kept */ }
+  const campaign = () => { try { return JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch { return {}; } };
+
+  function gtag() { window.dataLayer.push(arguments); } // eslint-disable-line prefer-rest-params
+  let counted = false; // one conversion per page view
   const clean = (v) => v.replace(/[^\d+]/g, '').replace(/(?!^)\+/g, '');
   const valid = (v) => /^\+?\d{9,15}$/.test(v);
-  const setError = (on) => { error.hidden = !on; input.setAttribute('aria-invalid', on ? 'true' : 'false'); form.classList.toggle('has-error', on); };
-  input.addEventListener('input', () => { if (!error.hidden && valid(clean(input.value))) setError(false); });
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const number = clean(input.value);
-    if (!valid(number)) { setError(true); input.focus(); return; }
-    setError(false);
-    track('free_month_submit', { payment_step: TRIAL_CHECKOUT_URL ? 'checkout' : 'whatsapp' });
-    if (TRIAL_CHECKOUT_URL) {
-      done.textContent = 'Taking you to the secure payment step.';
-      done.hidden = false;
-      window.location.href = TRIAL_CHECKOUT_URL;
-      return;
-    }
-    const text = `Hi Daleel team, I'd like to start my free month. My WhatsApp number is ${number}. Please send me the link to add a payment method.`;
-    window.open(wa(text), '_blank', 'noopener');
-    done.textContent = 'WhatsApp is opening with your request. Send the message and we will reply with the payment link.';
-    done.hidden = false;
+
+  $$('form[data-lead]').forEach((form) => {
+    const input = $('input[name="whatsapp"]', form);
+    const trap = $('input[name="company"]', form); // hidden from people; only robots fill it
+    const button = $('button[type="submit"]', form);
+    const label = $('span', button) || button;
+    const error = $('.error', form);
+    const done = $('.lead-done', form);
+    const fail = $('.lead-fail', form);
+    const where = form.dataset.lead;
+    const idle = label.textContent;
+    let sending = false;
+
+    const setError = (on) => { error.hidden = !on; input.setAttribute('aria-invalid', on ? 'true' : 'false'); form.classList.toggle('has-error', on); };
+    const succeed = () => { form.classList.add('is-done'); done.hidden = false; fail.hidden = true; };
+    const busy = (on) => { sending = on; button.disabled = on; label.textContent = on ? 'Sending…' : idle; };
+    input.addEventListener('input', () => { if (!error.hidden && valid(clean(input.value))) setError(false); });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (sending || form.classList.contains('is-done')) return;
+      if (trap && trap.value) { succeed(); return; }
+      const number = clean(input.value);
+      if (!valid(number)) { setError(true); input.focus(); return; }
+      setError(false);
+      fail.hidden = true;
+      busy(true);
+      const c = campaign();
+      const data = {
+        whatsapp: number,
+        page: location.origin + location.pathname,
+        referrer: document.referrer,
+        source: c.source || '', medium: c.medium || '', campaign: c.campaign || '',
+        language: document.documentElement.lang || navigator.language || '',
+        device: innerWidth < 720 ? 'mobile' : innerWidth < 1100 ? 'tablet' : 'desktop',
+      };
+      let answer = null;
+      try {
+        const stop = new AbortController();
+        const timer = setTimeout(() => stop.abort(), 20000);
+        // text/plain: Apps Script cannot answer the preflight that application/json would trigger
+        const res = await fetch(LEAD_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data), signal: stop.signal });
+        clearTimeout(timer);
+        answer = await res.json();
+      } catch { answer = null; }
+      busy(false);
+      if (answer && answer.ok === true) {
+        succeed();
+        if (!counted) {
+          counted = true;
+          gtag('event', 'generate_lead', { method: 'whatsapp_form', form_location: where, send_to: GA4_ID });
+          track('free_month_lead', { form_location: where });
+        }
+      } else if (answer && answer.error === 'number') {
+        setError(true);
+        input.focus();
+      } else {
+        fail.hidden = false;
+      }
+    });
   });
 })();
 

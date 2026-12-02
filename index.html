@@ -401,14 +401,16 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="start-glow" aria-hidden="true"></div>
   <div class="wrap start-in">
     <h2 class="reveal" id="start-h" data-split>Try <span class="logo-w"><span class="sr">Daleel</span><svg class="logo-anim" viewBox="115 425 850 230" aria-hidden="true" focusable="false"><g class="lg-mark" fill="currentColor"><polygon points="230.25 430.94 206.26 516.01 121.19 540 230.25 540"/><polygon points="206.25 563.95 230.25 649.06 230.25 540"/><polygon points="254.19 516 339.31 540 230.25 540"/></g><g fill="currentColor"><path class="lg-l" style="--n:0" d="M470,616.51V597.57l-5.21,4.7a55.34,55.34,0,1,1,0-82.21l5.21,4.7V462.63h18.87V616.51Zm-42.26-92.06a36.72,36.72,0,1,0,36.72,36.72A36.76,36.76,0,0,0,427.73,524.45Z"/><path class="lg-l" style="--n:1" d="M605.39,616.51V597.57l-5.21,4.7a55.34,55.34,0,1,1,0-82.21l5.21,4.7V505.83h18.87V616.51Zm-42.26-92.06a36.72,36.72,0,1,0,36.72,36.72A36.76,36.76,0,0,0,563.13,524.45Z"/><rect class="lg-l" style="--n:2" x="643.19" y="462.63" width="18.87" height="153.87"/><path class="lg-l" style="--n:3" d="M736,616.51a55.3,55.3,0,1,1,54.6-46.33H700.16l1.64,4.25A37,37,0,0,0,736,597.89a36.51,36.51,0,0,0,24.46-9.34h23.64A55.52,55.52,0,0,1,736,616.51Zm0-92.06a37,37,0,0,0-34.24,23.46l-1.64,4.25h71.77l-1.64-4.25A37,37,0,0,0,736,524.45Z"/><path class="lg-l" style="--n:4" d="M865.66,616.51a55.3,55.3,0,1,1,54.6-46.33H829.78l1.64,4.25a37,37,0,0,0,34.24,23.46,36.51,36.51,0,0,0,24.46-9.34h23.64A55.52,55.52,0,0,1,865.66,616.51Zm0-92.06a37,37,0,0,0-34.24,23.46l-1.64,4.25h71.77l-1.64-4.25A37,37,0,0,0,865.66,524.45Z"/><rect class="lg-l" style="--n:5" x="939.94" y="462.63" width="18.87" height="153.87"/></g></svg></span> free <em>for one month.</em></h2>
-    <form class="start-form reveal" id="startForm" novalidate>
+    <form class="start-form reveal" id="startForm" data-lead="start" novalidate>
       <div class="prompt">
         <label class="prompt-ic" for="waNumber"><i data-icon="whatsapp"></i><span class="sr">WhatsApp number</span></label>
         <input id="waNumber" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="Your WhatsApp number" aria-describedby="waError" required>
         <button class="btn prompt-go" type="submit"><span>Start free</span><i data-icon="arrow"></i></button>
       </div>
       <p class="error" id="waError" role="alert" hidden>Enter a full number with its country code, for example +971 50 123 4567.</p>
-      <p class="start-done" id="startDone" role="status" hidden></p>
+      <input class="hp" type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="start-done lead-done" id="startDone" role="status" hidden>Got it! We'll message you on WhatsApp to set up your free month.</p>
+      <p class="lead-fail" role="alert" hidden>Something went wrong. <a class="js-trial" href="https://wa.me/971501305942" target="_blank" rel="noopener">Message us directly on WhatsApp</a></p>
     </form>
   </div>
 </section>
@@ -620,7 +622,18 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <li><i data-icon="check"></i>Launch offer: AED 1,000 a month per user for the first year</li>
         <li><i data-icon="check"></i>0 commission taken on any deal</li>
       </ul>
-      <a class="btn btn-wide js-trial" href="#contact" target="_blank" rel="noopener">Start my free trial<i data-icon="arrow"></i></a>
+      <form class="lead" id="hireForm" data-lead="hire" novalidate>
+        <div class="lead-fields">
+          <label for="hireNumber">Your WhatsApp number</label>
+          <input id="hireNumber" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="+971 50 123 4567" aria-describedby="hireError" required>
+          <p class="error" id="hireError" role="alert" hidden>Please enter a valid WhatsApp number with country code</p>
+          <input class="hp" type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <button class="btn btn-wide" type="submit"><span>Get my free month</span><i data-icon="arrow"></i></button>
+          <a class="lead-alt js-trial" href="https://wa.me/971501305942" target="_blank" rel="noopener"><i data-icon="wa-brand"></i>Or message us on WhatsApp</a>
+        </div>
+        <p class="lead-done" role="status" hidden>Got it! We'll message you on WhatsApp to set up your free month.</p>
+        <p class="lead-fail" role="alert" hidden>Something went wrong. <a class="js-trial" href="https://wa.me/971501305942" target="_blank" rel="noopener">Message us directly on WhatsApp</a></p>
+      </form>
       <p class="fine">Includes a monthly token allowance. Case-study discount subject to agreement. Subject to final agreed trial terms.</p>
     </aside>
   </div>
