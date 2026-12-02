@@ -806,7 +806,42 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.12); }
 .tone-map { --tone: #e0dcd1; --pos: 50% 30%; }
 .tone-white { --tone: #fff; --pos: 0% 30%; }
 .cell-ember.cell-vid { --tone: #d1440c; }
-.cell-dark { --tone: #211616; --pos: 50% 78%; color: #fff; }
+.cell-dark { --tone: #211616; --pos: 50% 25%; color: #fff; }
 .cell-dark .cell-txt p { color: rgb(255 255 255 / 0.82); }
 .bento .cell-dark.is-active h3 { color: #ffb596; }
 .bento { grid-auto-rows: minmax(330px, auto); }
+
+/* ---------- abilities on phones: a pinned deck. One tile is open, the others are folded into bars; the scroll opens
+   them one after the other. The deck has a fixed height, so opening and closing never moves the page. ---------- */
+@media (max-width: 640px) {
+  .bento-track { --deck-h: calc(var(--stage-h, 100svh) - var(--bar-h) - 12px - 96px); height: calc(var(--deck-h) + var(--stage-h, 100svh) * 2.4); }
+  .bento { position: sticky; top: calc(var(--bar-h) + 12px); height: var(--deck-h); display: flex; flex-direction: column; gap: 8px; }
+  .bento .cell-vid, .bento .cell-vid.reveal { flex: 0 0 42px; min-height: 0; border-radius: 18px; opacity: 1; transform: none; clip-path: none; box-shadow: none; cursor: pointer; transition: flex-grow 0.75s var(--ease); -webkit-tap-highlight-color: transparent; }
+  .bento .cell-vid.is-active, .bento .cell-vid.settled.is-active { flex-grow: 1; transform: none; box-shadow: none; cursor: default; }
+  .bento .cell-vid::before { display: none; }
+  .bento .cell-vid .cell-media { min-height: 0; opacity: 0; transform: scale(1.06); transition: opacity 0.45s, transform 0.9s var(--ease); }
+  .bento .cell-vid.is-active .cell-media { opacity: 1; transform: none; transition-delay: 0.18s, 0s; }
+  .bento .cell-vid .cell-txt { max-width: none; padding: 0 18px; transition: padding 0.6s var(--ease); }
+  .bento .cell-vid.is-active .cell-txt { padding: 12px 18px 18px; }
+  .bento .cell-vid h3 { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 42px; font-size: 1rem; white-space: nowrap; }
+  .bento .cell-vid h3::after { content: ""; flex: none; width: 12px; height: 12px; background: linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat, linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat; opacity: 0.7; transition: transform 0.6s var(--ease); }
+  .bento .cell-vid.is-active h3 { min-height: 0; font-size: 1.12rem; white-space: normal; }
+  .bento .cell-vid.is-active h3::after { transform: rotate(45deg); }
+  .bento .cell-vid .cell-txt p { max-height: 0; margin-top: 0; opacity: 0; overflow: hidden; font-size: 0.94rem; transition: max-height 0.6s var(--ease), opacity 0.3s, margin-top 0.6s var(--ease); }
+  .bento .cell-vid.is-active .cell-txt p { max-height: 8em; margin-top: 6px; opacity: 1; transition-delay: 0s, 0.25s, 0s; }
+  /* framing inside a phone-sized tile */
+  .tone-cream .cell-video { object-fit: contain; }
+  .cell-ember.cell-vid { --pos: 50% 45%; }
+  .tone-white { --pos: 25% 30%; }
+  .tone-map { --pos: 55% 30%; }
+}
+/* short phones: the folded tiles become thin plates, so the open one keeps its room */
+@media (max-width: 640px) and (max-height: 640px) {
+  .bento { gap: 6px; }
+  .bento .cell-vid, .bento .cell-vid.reveal { flex-basis: 14px; border-radius: 8px; }
+  .bento .cell-vid.is-active { border-radius: 18px; }
+  .bento .cell-vid:not(.is-active) h3 { opacity: 0; }
+}
+@media (max-width: 640px) and (prefers-reduced-motion: reduce) {
+  .bento .cell-vid, .bento .cell-vid *, .bento .cell-vid h3::after { transition: none; }
+}

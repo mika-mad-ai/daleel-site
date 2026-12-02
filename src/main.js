@@ -399,6 +399,11 @@ new ResizeObserver(railProgress).observe(rail);
   const bento = $('.bento');
   const cells = bento ? $$('.cell', bento) : [];
   let scrollPick = -1, hoverPick = -1, painted = -2;
+  // phones: the grid is a pinned deck (see the stylesheet); the scroll through its track opens one tile at a time
+  const deckTrack = $('.bento-track');
+  const deckMq = matchMedia('(max-width: 640px)');
+  const deckOn = () => !!deckTrack && deckMq.matches;
+  const deckPin = () => parseFloat(getComputedStyle(bento).top) || 0;
   const paintCells = () => {
     const pick = hoverPick >= 0 ? hoverPick : scrollPick;
     if (pick === painted) return;
@@ -414,6 +419,13 @@ new ResizeObserver(railProgress).observe(rail);
     c.addEventListener('transitionend', (e) => { if (e.propertyName === 'opacity' && c.classList.contains('in')) c.classList.add('settled'); });
   });
   bento?.addEventListener('pointerleave', () => { hoverPick = -1; paintCells(); });
+  // deck: a tap on a folded tile scrolls to the point where it is the open one
+  cells.forEach((c, i) => c.addEventListener('click', () => {
+    if (!deckOn() || c.classList.contains('is-active')) return;
+    const span = deckTrack.offsetHeight - bento.offsetHeight;
+    const top = deckTrack.getBoundingClientRect().top + scrollY - deckPin() + (span * (i + 0.5)) / cells.length;
+    scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
+  }));
   // a custom property is only written when its value changes (each write restyles the whole section)
   const vars = new WeakMap();
   const pressable = new WeakMap();
@@ -432,7 +444,9 @@ new ResizeObserver(railProgress).observe(rail);
     // read every position first, then write: interleaving the two would force a layout per section
     const tops = floors.map((el) => el.getBoundingClientRect().top);
     const stTop = stage && !reduce ? stage.getBoundingClientRect().top : 0;
-    const br = bento && !reduce ? bento.getBoundingClientRect() : null;
+    const deck = deckOn();
+    const br = bento && (!reduce || deck) ? bento.getBoundingClientRect() : null;
+    const dk = deck ? { top: deckTrack.getBoundingClientRect().top, span: deckTrack.offsetHeight - bento.offsetHeight, pin: deckPin() } : null;
     const due = br ? cells.filter((c) => !c.classList.contains('in') && c.getBoundingClientRect().top - 80 < vh * 0.9) : [];
     let cur = -1;
     floors.forEach((el, i) => {
@@ -455,7 +469,10 @@ new ResizeObserver(railProgress).observe(rail);
       const inView = br.top < vh * 0.62 && br.bottom > vh * 0.38;
       // tiles are revealed from here (their hidden state is clipped, which an observer can miss)
       due.forEach((c) => c.classList.add('in'));
-      scrollPick = inView ? Math.min(cells.length - 1, Math.floor(clamp((vh * 0.62 - br.top) / (br.height * 0.92)) * cells.length)) : -1;
+      scrollPick = dk
+        ? Math.min(cells.length - 1, Math.floor(clamp((dk.pin - dk.top) / Math.max(1, dk.span)) * cells.length)) // always one open
+        : inView ? Math.min(cells.length - 1, Math.floor(clamp((vh * 0.62 - br.top) / (br.height * 0.92)) * cells.length)) : -1;
+      if (dk) hoverPick = -1;
       paintCells();
     }
     if (cur !== current) {
