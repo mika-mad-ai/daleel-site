@@ -404,6 +404,9 @@ new ResizeObserver(railProgress).observe(rail);
     if (pick === painted) return;
     painted = pick;
     cells.forEach((c, i) => c.classList.toggle('is-active', i === pick));
+    // the tile that is put forward plays its animation from the start (the looping one is left running)
+    const v = pick >= 0 && !reduce ? $('.cell-video:not([data-loop])', cells[pick]) : null;
+    if (v) { v.currentTime = 0; v.play().catch(() => {}); }
   };
   cells.forEach((c, i) => {
     c.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') { hoverPick = i; paintCells(); } });
@@ -597,4 +600,17 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches && !reduce) {
     if (el && el.tagName === 'DETAILS') { el.open = true; el.scrollIntoView(); }
   };
   if (document.querySelector('.faq-page')) { openTarget(); addEventListener('hashchange', openTarget); }
+})();
+
+/* abilities: a tile's animation plays each time the tile is put forward (by the scroll or the pointer), then rests
+   on its last frame: see paintCells. The languages tile loops while it is on screen. Reduced motion: the poster only. */
+(() => {
+  const loops = $$('.cell-video[data-loop]');
+  if (!loops.length || reduce) return;
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(({ target: v, isIntersecting }) => {
+      if (isIntersecting) { v.loop = true; v.play().catch(() => {}); } else v.pause();
+    });
+  }, { threshold: 0.4 });
+  loops.forEach((v) => io.observe(v));
 })();
