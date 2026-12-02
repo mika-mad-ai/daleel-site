@@ -338,6 +338,9 @@ new ResizeObserver(railProgress).observe(rail);
   const NS = 'http://www.w3.org/2000/svg';
   const A = 20, B = 9, T = 5, STEP = 9, N = floors.length;
   const H = (N - 1) * STEP + 2 * B + T;
+  // Direction of the tower. Top-down: the first section is the top floor and the lit floor goes down as the page
+  // scrolls down. Add ?tower=up to the address to see the other way (first section at the bottom, the tower rises).
+  const TOP_DOWN = new URLSearchParams(location.search).get('tower') !== 'up';
   const tower = document.createElement('nav');
   tower.className = 'tower';
   tower.setAttribute('aria-label', 'Page sections');
@@ -348,7 +351,7 @@ new ResizeObserver(railProgress).observe(rail);
   const label = document.createElement('span');
   label.className = 'tower-label';
   const plates = floors.map((sec, k) => {
-    const y = (N - 1 - k) * STEP;
+    const y = (TOP_DOWN ? k : N - 1 - k) * STEP;
     const a = document.createElementNS(NS, 'a');
     a.setAttribute('href', `#${sec.id}`);
     a.setAttribute('aria-label', sec.dataset.floor);
@@ -368,7 +371,8 @@ new ResizeObserver(railProgress).observe(rail);
     a.addEventListener('pointerleave', () => tower.classList.remove('show-label'));
     a.addEventListener('focus', () => { label.textContent = sec.dataset.floor; label.style.top = `${y + 16 + B}px`; tower.classList.add('show-label'); });
     a.addEventListener('blur', () => tower.classList.remove('show-label'));
-    svg.append(a);
+    // upper floors are drawn over the ones below them
+    if (TOP_DOWN) svg.prepend(a); else svg.append(a);
     return a;
   });
   tower.append(svg, label);
