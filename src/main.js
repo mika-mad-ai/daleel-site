@@ -409,6 +409,7 @@ new ResizeObserver(railProgress).observe(rail);
     if (pick === painted) return;
     painted = pick;
     cells.forEach((c, i) => c.classList.toggle('is-active', i === pick));
+    dots.forEach((d, i) => d.classList.toggle('on', i === pick));
     // the tile that is put forward plays its animation from the start (the looping one is left running)
     const v = pick >= 0 && !reduce ? $('.cell-video:not([data-loop])', cells[pick]) : null;
     if (v) { v.currentTime = 0; v.play().catch(() => {}); }
@@ -419,16 +420,20 @@ new ResizeObserver(railProgress).observe(rail);
     c.addEventListener('transitionend', (e) => { if (e.propertyName === 'opacity' && c.classList.contains('in')) c.classList.add('settled'); });
   });
   bento?.addEventListener('pointerleave', () => { hoverPick = -1; paintCells(); });
-  // deck: a tap on a folded tile scrolls to the point where it is the open one
-  cells.forEach((c, i) => c.addEventListener('click', () => {
-    if (!deckOn() || c.classList.contains('is-active')) return;
-    const span = deckTrack.offsetHeight - bento.offsetHeight;
-    const top = deckTrack.getBoundingClientRect().top + scrollY - deckPin() + (span * (i + 0.5)) / cells.length;
-    scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
-  }));
+  // deck: six marks under the tile show which one is open
+  const dots = [];
+  if (deckTrack) {
+    const row = document.createElement('div');
+    row.className = 'deck-dots';
+    row.setAttribute('aria-hidden', 'true');
+    cells.forEach(() => { const d = document.createElement('i'); row.append(d); dots.push(d); });
+    bento.append(row);
+  }
   // a custom property is only written when its value changes (each write restyles the whole section)
   const vars = new WeakMap();
   const pressable = new WeakMap();
+  const hiddenTile = new WeakMap();
+  let deckPick = 0;
   const setVar = (el, name, value) => {
     let m = vars.get(el);
     if (!m) { m = {}; vars.set(el, m); }
@@ -469,8 +474,21 @@ new ResizeObserver(railProgress).observe(rail);
       const inView = br.top < vh * 0.62 && br.bottom > vh * 0.38;
       // tiles are revealed from here (their hidden state is clipped, which an observer can miss)
       due.forEach((c) => c.classList.add('in'));
+      if (dk) {
+        // position in the deck, 0 to 5: each tile rests, then hands over to the next during the rest of its step
+        const pos = clamp((dk.pin - dk.top) / Math.max(1, dk.span)) * (cells.length - 1);
+        const step = Math.min(cells.length - 2, Math.floor(pos));
+        const q = reduce ? Math.round(pos) : step + ease(clamp((pos - step - 0.3) / 0.6));
+        cells.forEach((c, i) => {
+          const d = Math.max(-1, Math.min(1, q - i));
+          setVar(c, '--d', d.toFixed(3));
+          const off = Math.abs(d) >= 1;
+          if (off !== hiddenTile.get(c)) { hiddenTile.set(c, off); c.classList.toggle('is-off', off); }
+        });
+        deckPick = Math.round(q);
+      }
       scrollPick = dk
-        ? Math.min(cells.length - 1, Math.floor(clamp((dk.pin - dk.top) / Math.max(1, dk.span)) * cells.length)) // always one open
+        ? deckPick
         : inView ? Math.min(cells.length - 1, Math.floor(clamp((vh * 0.62 - br.top) / (br.height * 0.92)) * cells.length)) : -1;
       if (dk) hoverPick = -1;
       paintCells();
