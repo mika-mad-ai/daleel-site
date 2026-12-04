@@ -35,6 +35,8 @@
   <meta name="twitter:image" content="https://daleel.io/media/og.png">
   <meta name="twitter:image:alt" content="Daleel, the AI agent that multiplies real estate brokers in Dubai">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48">
   <link rel="apple-touch-icon" href="/media/daleel-logo.png">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <script type="application/ld+json">
@@ -146,13 +148,36 @@
     "Knows every neighbourhood: Travel time to any school, hospital or park, off-peak and at rush hour.",
     "Speaks every language, forgets nothing: Every client in their own language, every preference remembered."
    ],
-   "offers": {
-    "@type": "Offer",
-    "price": "1000",
-    "priceCurrency": "AED",
-    "url": "https://daleel.io/#start",
-    "description": "Launch offer: AED 1,000 a month per user for the first year. First month free, nothing charged for 30 days. Agency-wide access on request."
-   }
+   "offers": [
+    {
+     "@type": "Offer",
+     "name": "Launch offer, per broker",
+     "price": "1000",
+     "priceCurrency": "AED",
+     "priceSpecification": {
+      "@type": "UnitPriceSpecification",
+      "price": "1000",
+      "priceCurrency": "AED",
+      "unitText": "per user per month"
+     },
+     "url": "https://daleel.io/#start",
+     "description": "AED 1,000 per user per month for the first year. First month free, nothing charged for 30 days."
+    },
+    {
+     "@type": "Offer",
+     "name": "Agency plan",
+     "price": "30000",
+     "priceCurrency": "AED",
+     "priceSpecification": {
+      "@type": "UnitPriceSpecification",
+      "price": "30000",
+      "priceCurrency": "AED",
+      "unitText": "per agency per month"
+     },
+     "url": "https://daleel.io/#start",
+     "description": "AED 30,000 per month for an agency of 30 brokers. AED 18,000 per month for agencies that agree to a case study (limited time). First month free."
+    }
+   ]
   },
   {
    "@type": "HowTo",
@@ -225,7 +250,7 @@
    "description": "One buyer brief, sent on WhatsApp. Daleel scans the market, ranks the deals, negotiates with the seller's agent and comes back with the offer.",
    "thumbnailUrl": "https://daleel.io/media/daleel-film-poster.jpg",
    "contentUrl": "https://daleel.io/media/daleel-film.mp4",
-   "uploadDate": "2026-11-23",
+   "uploadDate": "2026-11-23T00:00:00+04:00",
    "duration": "PT1M6S",
    "inLanguage": "en",
    "publisher": {
@@ -239,7 +264,7 @@
    "description": "Daleel's agents study one property and answer each question with its evidence on the 3D map.",
    "thumbnailUrl": "https://daleel.io/media/daleel-demo-poster.jpg",
    "contentUrl": "https://daleel.io/media/daleel-demo.mp4",
-   "uploadDate": "2026-11-23",
+   "uploadDate": "2026-11-23T00:00:00+04:00",
    "duration": "PT41S",
    "inLanguage": "en",
    "publisher": {
@@ -287,7 +312,7 @@
      "name": "How much does Daleel cost?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Daleel pricing depends on the size and needs of each agency. Contact Daleel on WhatsApp at +971 50 130 5942 for a tailored offer."
+      "text": "Daleel has two plans. Per broker: AED 1,000 per user per month for the first year (launch offer). Whole agency: AED 30,000 per month for an agency of 30 brokers, or AED 18,000 per month for agencies that agree to a case study (limited time). Both start with a free first month: nothing is charged for 30 days, and Daleel takes no commission on any deal."
      }
     },
     {
@@ -339,7 +364,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <a href="#calc">Calculator</a>
       <a href="#hire">Trial</a>
       <a href="#pipeline">Pipeline</a>
-      <a href="faq.html">FAQ</a>
+      <a href="/faq">FAQ</a>
     </nav>
     <a class="btn btn-wa btn-sm bar-wa js-talk" href="#contact" target="_blank" rel="noopener" aria-label="Talk to the Daleel team on WhatsApp"><i data-icon="wa-brand"></i><span>Talk to us</span></a>
     <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="sheet" aria-label="Open menu"><span></span><span></span></button>
@@ -357,7 +382,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <a href="#calc">Calculator</a>
     <a href="#hire">Trial</a>
     <a href="#pipeline">Pipeline</a>
-    <a href="faq.html">FAQ</a>
+    <a href="/faq">FAQ</a>
   </nav>
   <a class="btn btn-wa btn-lg btn-wide js-hire" href="#contact" target="_blank" rel="noopener"><i data-icon="wa-brand"></i>Hire Daleel</a>
 </div>
@@ -713,12 +738,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <details><summary>Does Daleel replace real estate agents?</summary><p>No. Daleel is designed to multiply what human real estate agents can do, not to replace them. It takes over the time-consuming work — scanning thousands of listings, pricing properties, preparing analyses and following up — so agents can focus on their clients and on closing deals.</p></details>
       <details><summary>Where does Daleel's data come from?</summary><p>Daleel combines official Dubai Land Department (DLD) data with listings collected from property portals, real estate websites and social media. It adds neighbourhood data such as schools and hospitals, including their quality ratings, and a 3D model of Dubai that includes each apartment's interior layout and views.</p></details>
       <details><summary>Which languages does Daleel support?</summary><p>Daleel works in every language. Its AI agents can communicate with buyers and sellers in their own language, whatever it is.</p></details>
-      <details><summary>How much does Daleel cost?</summary><p>Daleel pricing depends on the size and needs of each agency. Contact Daleel on WhatsApp at <a href="https://wa.me/971501305942" target="_blank" rel="noopener">+971 50 130 5942</a> for a tailored offer.</p></details>
+      <details><summary>How much does Daleel cost?</summary><p>Daleel has two plans. Per broker: AED 1,000 per user per month for the first year (launch offer). Whole agency: AED 30,000 per month for an agency of 30 brokers, or AED 18,000 per month for agencies that agree to a case study (limited time). Both start with a free first month: nothing is charged for 30 days, and Daleel takes no commission on any deal.</p></details>
       <details><summary>How do I get started with Daleel?</summary><p>Contact Daleel on WhatsApp at <a href="https://wa.me/971501305942" target="_blank" rel="noopener">+971 50 130 5942</a>. The team will show you a live analysis of a property from your own market and set your agency up on the platform.</p></details>
       <details><summary>Does Daleel have an API?</summary><p>Yes. The Daleel API gives programmatic access to Daleel's Dubai real estate intelligence — listings, deal rankings, fair-price estimates and property analyses — so agencies and platforms can integrate it into their own CRM, website or internal tools. Documentation is available at <a href="https://developer.daleel.io/api" title="API documentation" rel="noopener">https://developer.daleel.io/api</a>.</p></details>
       <details><summary>What is the Daleel MCP server?</summary><p>The Daleel MCP server lets AI assistants and AI agents connect directly to Daleel's Dubai real estate data. MCP (Model Context Protocol) is an open standard for connecting AI models to external tools and data; with Daleel's MCP server, an AI agent can query the Dubai apartment market, deal rankings and fair prices without a custom integration.</p></details>
     </div>
-    <p class="faq-more reveal"><a class="btn btn-ghost" href="faq.html">All questions<i data-icon="arrow"></i></a></p>
+    <p class="faq-more reveal"><a class="btn btn-ghost" href="/faq">All questions<i data-icon="arrow"></i></a></p>
   </div>
 </section>
 </main>
@@ -738,14 +763,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <a href="#flow">From request to signed offer</a>
       <a href="#pipeline">Follow-up and pipeline</a>
       <a href="#versus">Daleel vs. a broker alone</a>
-      <a href="faq.html">FAQ</a>
+      <a href="/faq">FAQ</a>
     </nav>
     <nav aria-label="Agencies">
       <h3>For agencies</h3>
       <a href="#calc">Revenue calculator</a>
       <a href="#hire">30-day trial and pricing</a>
       <a class="js-wa" href="#contact" target="_blank" rel="noopener">WhatsApp us</a>
-      <a href="agent.html">Agents: earn with Odysseus</a>
+      <a href="https://agent.daleel.io/">Agents: earn with Odysseus</a>
     </nav>
     <nav aria-label="Follow">
       <h3>Follow</h3>
