@@ -17,16 +17,15 @@ import xLogo from 'simple-icons/icons/x.svg?raw';
 const linkedin = '<svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>';
 
 /* ===== Settings you can edit ===== */
-const WHATSAPP_NUMBER = '971501305942'; // international format, digits only
-const DEMO_TEXT = "Hi Daleel team, I'd like to learn more about how you could help the brokers in my agency close more deals. Could we book a quick demo?";
-const HIRE_TEXT = "Hi Daleel team, I'd like to hire Daleel for my agency. What are the next steps?";
-const TALK_TEXT = 'Hi Daleel team, I have a question about Daleel for my agency.';
-const CALL_TEXT = "Hi Daleel team! I'd like a 15-min WhatsApp video call to see a live demo of Daleel for my agency.\nBest time for me: ";
+// Every WhatsApp button opens a chat with the Daleel AI, which runs the conversation and the onboarding.
+// Each button sends its own first message: the AI reads it to know what the person came for.
+const WHATSAPP_NUMBER = '971564300639'; // international format, digits only
+const FREE_TEXT = "Hi Daleel, I'd like to start my free month.";
+const DEMO_TEXT = "Hi Daleel, I'd like to see a demo for my agency.";
+const HIRE_TEXT = "Hi Daleel, I'd like to hire Daleel for my agency.";
+const TALK_TEXT = 'Hi Daleel, I have a question.';
+const CALL_TEXT = "Hi Daleel, I'd like a 15-minute video call to see Daleel live.";
 const TEAM_HOURS = { days: [1, 2, 3, 4, 5], from: 9, to: 19 }; // Dubai time, Monday = 1: when "Online now" shows
-const TRIAL_TEXT = "Hi Daleel team, I'd like to start the 30-day trial for my agency. What are the next steps?";
-// Free month: where the WhatsApp numbers are saved. Web app address of server/lead-intake.gs (Google Apps Script),
-// which adds one row per number to the "Free month requests" tab of the team's Google Sheet.
-const LEAD_URL = 'https://script.google.com/macros/s/AKfycbz3jkVdYQCOlKB8p1cnV6ttgr8PEnA6J41hh5JkrOtmxs0KsM-baO0SfJi8w5DZK70/exec';
 const GA4_ID = 'G-LM3SLQHJ9M'; // Google Analytics property that counts the conversion
 const PRICE_LIST = 30000;
 const PRICE_CASE = 18000;
@@ -52,7 +51,7 @@ $$('[data-icon]').forEach((el) => {
 const wa = (text) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
 $$('.js-hire').forEach((a) => { a.href = wa(HIRE_TEXT); });
 $$('.js-wa').forEach((a) => { a.href = wa(DEMO_TEXT); });
-$$('.js-trial').forEach((a) => { a.href = wa(TRIAL_TEXT); });
+$$('.js-free').forEach((a) => { a.href = wa(FREE_TEXT); });
 $$('.js-talk').forEach((a) => { a.href = wa(TALK_TEXT); });
 $$('.js-videocall').forEach((a) => { a.href = wa(CALL_TEXT); });
 
@@ -106,7 +105,7 @@ if (!document.body.classList.contains('page-agent')) {
     const href = a.getAttribute('href') || '';
     if (a.matches('.navlinks a, .sheet nav a')) track('nav_click', { target: href });
     else if (a.classList.contains('btn')) track('cta_click', { label: label(a), section: sec(a), href });
-    if (a.classList.contains('js-hire') || a.classList.contains('js-trial')) track('hire_click', { section: sec(a), label: label(a) });
+    if (a.classList.contains('js-hire') || a.classList.contains('js-free')) track('hire_click', { section: sec(a), label: label(a) });
     if (a.classList.contains('js-wa')) track('whatsapp_cta_click', { section: sec(a), label: label(a) });
     if (/^https?:/.test(href) && !href.includes(location.hostname)) {
       const h = new URL(href).hostname;
@@ -502,83 +501,18 @@ new ResizeObserver(railProgress).observe(rail);
   requestAnimationFrame(tick);
 })();
 
-/* free month: the WhatsApp number goes to the team's sheet, then the conversion is counted.
-   The number is only ever sent to that sheet: never to analytics, never in an address, never stored in the browser. */
+/* free month: the button opens the chat with the Daleel AI. The click is counted once per page view as the
+   Google Analytics conversion; what happens next is in WhatsApp. */
 (() => {
-  // campaign of the landing page, kept for the visit so it survives a change of page
-  const KEY = 'daleel_campaign';
-  try {
-    const q = new URLSearchParams(location.search);
-    const got = { source: q.get('utm_source') || '', medium: q.get('utm_medium') || '', campaign: q.get('utm_campaign') || '' };
-    if (!sessionStorage.getItem(KEY) && (got.source || got.medium || got.campaign)) sessionStorage.setItem(KEY, JSON.stringify(got));
-  } catch { /* private mode: the campaign is simply not kept */ }
-  const campaign = () => { try { return JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch { return {}; } };
-
   function gtag() { window.dataLayer.push(arguments); } // eslint-disable-line prefer-rest-params
-  let counted = false; // one conversion per page view
-  const clean = (v) => v.replace(/[^\d+]/g, '').replace(/(?!^)\+/g, '');
-  const valid = (v) => /^\+?\d{9,15}$/.test(v);
-
-  $$('form[data-lead]').forEach((form) => {
-    const input = $('input[name="whatsapp"]', form);
-    const trap = $('input[name="company"]', form); // hidden from people; only robots fill it
-    const button = $('button[type="submit"]', form);
-    const label = $('span', button) || button;
-    const error = $('.error', form);
-    const done = $('.lead-done', form);
-    const fail = $('.lead-fail', form);
-    const where = form.dataset.lead;
-    const idle = label.textContent;
-    let sending = false;
-
-    const setError = (on) => { error.hidden = !on; input.setAttribute('aria-invalid', on ? 'true' : 'false'); form.classList.toggle('has-error', on); };
-    const succeed = () => { form.classList.add('is-done'); done.hidden = false; fail.hidden = true; };
-    const busy = (on) => { sending = on; button.disabled = on; label.textContent = on ? 'Sending…' : idle; };
-    input.addEventListener('input', () => { if (!error.hidden && valid(clean(input.value))) setError(false); });
-
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (sending || form.classList.contains('is-done')) return;
-      if (trap && trap.value) { succeed(); return; }
-      const number = clean(input.value);
-      if (!valid(number)) { setError(true); input.focus(); return; }
-      setError(false);
-      fail.hidden = true;
-      busy(true);
-      const c = campaign();
-      const data = {
-        whatsapp: number,
-        page: location.origin + location.pathname,
-        referrer: document.referrer,
-        source: c.source || '', medium: c.medium || '', campaign: c.campaign || '',
-        language: document.documentElement.lang || navigator.language || '',
-        device: innerWidth < 720 ? 'mobile' : innerWidth < 1100 ? 'tablet' : 'desktop',
-      };
-      let answer = null;
-      try {
-        const stop = new AbortController();
-        const timer = setTimeout(() => stop.abort(), 20000);
-        // text/plain: Apps Script cannot answer the preflight that application/json would trigger
-        const res = await fetch(LEAD_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data), signal: stop.signal });
-        clearTimeout(timer);
-        answer = await res.json();
-      } catch { answer = null; }
-      busy(false);
-      if (answer && answer.ok === true) {
-        succeed();
-        if (!counted) {
-          counted = true;
-          gtag('event', 'generate_lead', { method: 'whatsapp_form', form_location: where, send_to: GA4_ID });
-          track('free_month_lead', { form_location: where });
-        }
-      } else if (answer && answer.error === 'number') {
-        setError(true);
-        input.focus();
-      } else {
-        fail.hidden = false;
-      }
-    });
-  });
+  let counted = false;
+  $$('.js-free').forEach((a) => a.addEventListener('click', () => {
+    const where = a.closest('section')?.id || 'page';
+    track('free_month_click', { form_location: where });
+    if (counted) return;
+    counted = true;
+    gtag('event', 'generate_lead', { method: 'whatsapp_click', form_location: where, send_to: GA4_ID });
+  }));
 })();
 
 /* small screens: menu sheet and action dock */
@@ -611,7 +545,7 @@ new ResizeObserver(railProgress).observe(rail);
   };
   const watch = (el, key, margin) => new IntersectionObserver((es) => { state[key] = es[0].isIntersecting; paint(); }, { rootMargin: margin }).observe(el);
   const first = (...sels) => sels.map((q) => document.querySelector(q)).find(Boolean);
-  const spots = [[first('.hero-track', '#top'), 'hero', '-40% 0px 0px 0px'], [first('#startForm', '#signer'), 'start', '0px'], [first('#contact .row', '#go .row'), 'contact', '0px']];
+  const spots = [[first('.hero-track', '#top'), 'hero', '-40% 0px 0px 0px'], [first('#startCta', '#signer'), 'start', '0px'], [first('#contact .row', '#go .row'), 'contact', '0px']];
   spots.forEach(([el, key, margin]) => { if (el) watch(el, key, margin); });
 })();
 
