@@ -32,6 +32,7 @@ const LEAD_URL = 'https://script.google.com/macros/s/AKfycbz3jkVdYQCOlKB8p1cnV6t
 // The secret key never goes here: it lives in the Google script's properties (see server/lead-intake.gs).
 const STRIPE_PK = '';
 const GA4_ID = 'G-LM3SLQHJ9M'; // Google Analytics property that counts the conversion
+const PRICE_USER = 1000; // AED per user per month, shown in the start form (the amount charged is the Stripe price)
 const PRICE_LIST = 30000;
 const PRICE_CASE = 18000;
 /* ================================= */
@@ -575,9 +576,13 @@ new ResizeObserver(railProgress).observe(rail);
 
   // number of users: a stepper between 1 and 500
   const count = () => Math.min(500, Math.max(1, Math.round(+users.value) || 1));
-  $('#userLess').addEventListener('click', () => { users.value = Math.max(1, count() - 1); });
-  $('#userMore').addEventListener('click', () => { users.value = Math.min(500, count() + 1); });
-  users.addEventListener('change', () => { users.value = count(); });
+  const total = $('#userTotal');
+  const paintTotal = () => { total.textContent = `Total: ${aed(count() * PRICE_USER)} a month`; };
+  $('#userLess').addEventListener('click', () => { users.value = Math.max(1, count() - 1); paintTotal(); });
+  $('#userMore').addEventListener('click', () => { users.value = Math.min(500, count() + 1); paintTotal(); });
+  users.addEventListener('input', paintTotal);
+  users.addEventListener('change', () => { users.value = count(); paintTotal(); });
+  paintTotal();
 
   // the card form, from Stripe, inside the page
   let stripeJs = null;
