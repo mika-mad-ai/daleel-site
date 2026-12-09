@@ -3,7 +3,7 @@
    Removed here because the new design replaces them: the canvas city, the drawn film, the old reveal helpers. */
 /* ===== Settings you can edit ===== */
 const DOCUSIGN_URL   = "";     // paste your DocuSign PowerForm URL here to embed DocuSign instead of the built-in signing
-const TEAM_WHATSAPP   = "971564300639";    // Daleel team WhatsApp, international format without + (e.g. "9715XXXXXXXX"): "Talk with our team" buttons and signed agreements
+const TEAM_WHATSAPP   = "971501305942";    // Daleel team WhatsApp, international format without + (e.g. "9715XXXXXXXX"): "Talk with our team" buttons and signed agreements
 const TEAM_HOURS      = {days: [1, 2, 3, 4, 5], from: 9, to: 19}; // Dubai time (Mon=1 … Sun=7): when "Online now" shows
 const DALEEL_WHATSAPP = TEAM_WHATSAPP;
 const DALEEL_EMAIL    = "admin@daleel.io"; // where signed agreements, Emirates ID and bank details are sent (clause 8)

@@ -17,15 +17,20 @@ import xLogo from 'simple-icons/icons/x.svg?raw';
 const linkedin = '<svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>';
 
 /* ===== Settings you can edit ===== */
-// Every WhatsApp button opens a chat with the Daleel AI, which runs the conversation and the onboarding.
-// Each button sends its own first message: the AI reads it to know what the person came for.
-const WHATSAPP_NUMBER = '971564300639'; // international format, digits only
-const FREE_TEXT = "Hi Daleel, I'd like to start my free month.";
+// Every WhatsApp button opens a chat with the Daleel team. Each button sends its own first message.
+const WHATSAPP_NUMBER = '971501305942'; // international format, digits only
 const DEMO_TEXT = "Hi Daleel, I'd like to see a demo for my agency.";
 const HIRE_TEXT = "Hi Daleel, I'd like to hire Daleel for my agency.";
 const TALK_TEXT = 'Hi Daleel, I have a question.';
 const CALL_TEXT = "Hi Daleel, I'd like a 15-minute video call to see Daleel live.";
 const TEAM_HOURS = { days: [1, 2, 3, 4, 5], from: 9, to: 19 }; // Dubai time, Monday = 1: when "Online now" shows
+// Free month: where the form's answers are saved. Web app address of server/lead-intake.gs (Google Apps Script),
+// which writes to the "Free month requests" tab of the team's Google Sheet.
+const LEAD_URL = 'https://script.google.com/macros/s/AKfycbz3jkVdYQCOlKB8p1cnV6ttgr8PEnA6J41hh5JkrOtmxs0KsM-baO0SfJi8w5DZK70/exec';
+// Card step: Stripe publishable key (pk_test_… while testing, pk_live_… in production). It is public by design.
+// Empty: no card step, the request is saved and the team sends the payment details on WhatsApp.
+// The secret key never goes here: it lives in the Google script's properties (see server/lead-intake.gs).
+const STRIPE_PK = '';
 const GA4_ID = 'G-LM3SLQHJ9M'; // Google Analytics property that counts the conversion
 const PRICE_LIST = 30000;
 const PRICE_CASE = 18000;
@@ -51,7 +56,6 @@ $$('[data-icon]').forEach((el) => {
 const wa = (text) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
 $$('.js-hire').forEach((a) => { a.href = wa(HIRE_TEXT); });
 $$('.js-wa').forEach((a) => { a.href = wa(DEMO_TEXT); });
-$$('.js-free').forEach((a) => { a.href = wa(FREE_TEXT); });
 $$('.js-talk').forEach((a) => { a.href = wa(TALK_TEXT); });
 $$('.js-videocall').forEach((a) => { a.href = wa(CALL_TEXT); });
 
@@ -105,7 +109,7 @@ if (!document.body.classList.contains('page-agent')) {
     const href = a.getAttribute('href') || '';
     if (a.matches('.navlinks a, .sheet nav a')) track('nav_click', { target: href });
     else if (a.classList.contains('btn')) track('cta_click', { label: label(a), section: sec(a), href });
-    if (a.classList.contains('js-hire') || a.classList.contains('js-free')) track('hire_click', { section: sec(a), label: label(a) });
+    if (a.classList.contains('js-hire')) track('hire_click', { section: sec(a), label: label(a) });
     if (a.classList.contains('js-wa')) track('whatsapp_cta_click', { section: sec(a), label: label(a) });
     if (/^https?:/.test(href) && !href.includes(location.hostname)) {
       const h = new URL(href).hostname;
@@ -501,18 +505,163 @@ new ResizeObserver(railProgress).observe(rail);
   requestAnimationFrame(tick);
 })();
 
-/* free month: the button opens the chat with the Daleel AI. The click is counted once per page view as the
-   Google Analytics conversion; what happens next is in WhatsApp. */
+/* start form, in steps: 1) the WhatsApp number, 2) company, number of users and terms, 3) the card, saved on the
+   page with Stripe (only when STRIPE_PK is set). Each step is saved to the team's sheet, so a number is kept even
+   if the next step is left unfinished. The number only ever goes to that sheet and to Stripe's records of the
+   subscription: never to analytics, never in an address, never stored in the browser. */
 (() => {
+  // campaign of the landing page, kept for the visit so it survives a change of page
+  const KEY = 'daleel_campaign';
+  try {
+    const q = new URLSearchParams(location.search);
+    const got = { source: q.get('utm_source') || '', medium: q.get('utm_medium') || '', campaign: q.get('utm_campaign') || '' };
+    if (!sessionStorage.getItem(KEY) && (got.source || got.medium || got.campaign)) sessionStorage.setItem(KEY, JSON.stringify(got));
+  } catch { /* private mode: the campaign is simply not kept */ }
+  const campaign = () => { try { return JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch { return {}; } };
+
+  const form = $('#startForm');
+  if (!form) return;
   function gtag() { window.dataLayer.push(arguments); } // eslint-disable-line prefer-rest-params
-  let counted = false;
-  $$('.js-free').forEach((a) => a.addEventListener('click', () => {
-    const where = a.closest('section')?.id || 'page';
-    track('free_month_click', { form_location: where });
-    if (counted) return;
-    counted = true;
-    gtag('event', 'generate_lead', { method: 'whatsapp_click', form_location: where, send_to: GA4_ID });
-  }));
+  const steps = $$('.start-step', form);
+  const input = $('#waNumber'), error = $('#waError');
+  const company = $('#coName'), users = $('#userCount'), terms = $('#termsOk'), moreError = $('#moreError');
+  const done = $('.lead-done', form), fail = $('.lead-fail', form), trap = $('input[name="website"]', form);
+  const clean = (v) => v.replace(/[^\d+]/g, '').replace(/(?!^)\+/g, '');
+  const valid = (v) => /^\+?\d{9,15}$/.test(v);
+  let step = 1, number = '', sending = false, counted = false, checkout = null;
+
+  // with the card step, step 2 leads to the payment instead of ending the request
+  if (STRIPE_PK) {
+    $('span', $('button[type="submit"]', steps[1])).textContent = 'Continue to payment';
+    $('#startFine').textContent = 'Next: your card, on a secure Stripe form.';
+  }
+
+  const show = (n) => {
+    step = n;
+    steps.forEach((el) => { el.hidden = +el.dataset.step !== n; });
+    form.classList.toggle('is-step2', n > 1);
+    fail.hidden = true;
+  };
+  const setError = (on) => { error.hidden = !on; input.setAttribute('aria-invalid', on ? 'true' : 'false'); form.classList.toggle('has-error', on); };
+  const setMore = (msg) => { moreError.textContent = msg || ''; moreError.hidden = !msg; };
+  const finish = (text) => { steps.forEach((el) => { el.hidden = true; }); form.classList.add('is-done'); if (text) done.textContent = text; done.hidden = false; fail.hidden = true; };
+  const busy = (on) => {
+    sending = on;
+    const button = $('button[type="submit"]', steps[step - 1]);
+    if (!button) return;
+    const label = $('span', button);
+    button.disabled = on;
+    if (on) { button.dataset.idle = label.textContent; label.textContent = 'Sending…'; } else if (button.dataset.idle) label.textContent = button.dataset.idle;
+  };
+  // text/plain: Apps Script cannot answer the preflight that application/json would trigger
+  const send = async (extra) => {
+    const c = campaign();
+    const data = {
+      whatsapp: number, ...extra,
+      page: location.origin + location.pathname,
+      referrer: document.referrer,
+      source: c.source || '', medium: c.medium || '', campaign: c.campaign || '',
+      language: document.documentElement.lang || navigator.language || '',
+      device: innerWidth < 720 ? 'mobile' : innerWidth < 1100 ? 'tablet' : 'desktop',
+    };
+    try {
+      const stop = new AbortController();
+      const timer = setTimeout(() => stop.abort(), 25000);
+      const res = await fetch(LEAD_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data), signal: stop.signal });
+      clearTimeout(timer);
+      return await res.json();
+    } catch { return null; }
+  };
+
+  // number of users: a stepper between 1 and 500
+  const count = () => Math.min(500, Math.max(1, Math.round(+users.value) || 1));
+  $('#userLess').addEventListener('click', () => { users.value = Math.max(1, count() - 1); });
+  $('#userMore').addEventListener('click', () => { users.value = Math.min(500, count() + 1); });
+  users.addEventListener('change', () => { users.value = count(); });
+
+  // the card form, from Stripe, inside the page
+  let stripeJs = null;
+  const loadStripe = () => {
+    stripeJs = stripeJs || new Promise((resolve, reject) => {
+      if (window.Stripe) { resolve(); return; }
+      const tag = document.createElement('script');
+      tag.src = 'https://js.stripe.com/endive/stripe.js';
+      tag.onload = resolve;
+      tag.onerror = () => { stripeJs = null; reject(new Error('stripe.js')); };
+      document.head.append(tag);
+    });
+    return stripeJs;
+  };
+  const closeCheckout = () => { try { checkout?.destroy(); } catch { /* already gone */ } checkout = null; };
+  const openCheckout = async (secret, session, summary) => {
+    await loadStripe();
+    closeCheckout();
+    $('#startSummary').textContent = summary;
+    show(3);
+    checkout = await window.Stripe(STRIPE_PK).createEmbeddedCheckoutPage({
+      fetchClientSecret: async () => secret,
+      onComplete: () => {
+        closeCheckout();
+        finish("You're in! Your card is saved. We'll message you on WhatsApp to set you up.");
+        send({ step: 3, session }); // the sheet checks the payment with Stripe and marks the row
+        track('subscription_started', { form_location: 'start' });
+        gtag('event', 'subscribe', { method: 'card', send_to: GA4_ID });
+      },
+    });
+    checkout.mount('#checkout');
+  };
+
+  input.addEventListener('input', () => { if (!error.hidden && valid(clean(input.value))) setError(false); });
+  $('#startEdit').addEventListener('click', () => { show(1); input.focus(); });
+  $('#payEdit').addEventListener('click', () => { closeCheckout(); show(2); company.focus(); });
+  [company, users, terms].forEach((el) => el.addEventListener('input', () => setMore('')));
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (sending || step === 3 || form.classList.contains('is-done')) return;
+    if (trap && trap.value) { finish(); return; }
+    if (step === 1) {
+      number = clean(input.value);
+      if (!valid(number)) { setError(true); input.focus(); return; }
+      setError(false);
+      busy(true);
+      const answer = await send({ step: 1 });
+      busy(false);
+      if (answer && answer.ok === true) {
+        $('#startNumber').textContent = number;
+        show(2);
+        company.focus();
+        track('free_month_number', { form_location: 'start' });
+        if (!counted) { counted = true; gtag('event', 'generate_lead', { method: 'whatsapp_form', form_location: 'start', send_to: GA4_ID }); }
+      } else if (answer && answer.error === 'number') { setError(true); input.focus(); } else fail.hidden = false;
+      return;
+    }
+    const name = company.value.trim();
+    const n = count();
+    users.value = n;
+    if (name.length < 2) { setMore('Please enter your company name.'); company.focus(); return; }
+    if (!terms.checked) { setMore('Please accept the Terms & Conditions to continue.'); terms.focus(); return; }
+    setMore('');
+    busy(true);
+    const answer = await send({ step: 2, company: name, users: n, payment: 'card', terms: 'accepted', checkout: STRIPE_PK ? 'embedded' : '' });
+    busy(false);
+    if (!answer || answer.ok !== true) { fail.hidden = false; return; }
+    track('free_month_complete', { form_location: 'start', users: n });
+    gtag('event', 'sign_up', { method: 'start_form', users: n, send_to: GA4_ID });
+    if (STRIPE_PK && answer.client_secret) {
+      try { await openCheckout(answer.client_secret, answer.session, `${name} · ${n} ${n === 1 ? 'user' : 'users'}`); return; } catch { closeCheckout(); }
+    }
+    // no card step (not set up, or it could not load): the request is saved, the team follows up on WhatsApp
+    finish();
+  });
+
+  // the terms open in a window, from the form
+  const sheet = $('#terms');
+  if (sheet && sheet.showModal) {
+    $('#termsOpen').addEventListener('click', () => { sheet.showModal(); track('terms_opened'); });
+    $('#termsClose').addEventListener('click', () => sheet.close());
+    sheet.addEventListener('click', (ev) => { if (ev.target === sheet) sheet.close(); }); // a click on the backdrop
+  }
 })();
 
 /* small screens: menu sheet and action dock */
@@ -545,7 +694,7 @@ new ResizeObserver(railProgress).observe(rail);
   };
   const watch = (el, key, margin) => new IntersectionObserver((es) => { state[key] = es[0].isIntersecting; paint(); }, { rootMargin: margin }).observe(el);
   const first = (...sels) => sels.map((q) => document.querySelector(q)).find(Boolean);
-  const spots = [[first('.hero-track', '#top'), 'hero', '-40% 0px 0px 0px'], [first('#startCta', '#signer'), 'start', '0px'], [first('#contact .row', '#go .row'), 'contact', '0px']];
+  const spots = [[first('.hero-track', '#top'), 'hero', '-40% 0px 0px 0px'], [first('#startForm', '#signer'), 'start', '0px'], [first('#contact .row', '#go .row'), 'contact', '0px']];
   spots.forEach(([el, key, margin]) => { if (el) watch(el, key, margin); });
 })();
 
