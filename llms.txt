@@ -1,0 +1,15 @@
+# Daleel
+
+> Daleel is an AI platform for real estate agencies in Dubai. It continuously analyses the entire Dubai apartment market using official Dubai Land Department (DLD) data and every public listing, identifies the best deals in real time, and helps agents match each buyer with the right property. Daleel is developed by Daleel Technology Limited and is based in Dubai, United Arab Emirates.
+
+## Links
+- [Daleel FAQ](https://daleel.io/faq): every question about Daleel, its data, pricing, API and MCP server
+- [API documentation](https://developer.daleel.io/api)
+- [Agent partner programme](https://agent.daleel.io)
+- [LinkedIn](https://www.linkedin.com/company/daleel-io/)
+- [YouTube](https://www.youtube.com/@Daleel-io)
+- [Instagram](https://www.instagram.com/daleel.io)
+
+## Contact
+- WhatsApp: +971 50 130 5942
+- Daleel Technology Limited, Dubai, United Arab Emirates
