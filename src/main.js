@@ -60,6 +60,103 @@ $$('.js-wa').forEach((a) => { a.href = wa(DEMO_TEXT); });
 $$('.js-talk').forEach((a) => { a.href = wa(TALK_TEXT); });
 $$('.js-videocall').forEach((a) => { a.href = wa(CALL_TEXT); });
 
+/* Before a WhatsApp chat opens, a small window asks for the agency's name and puts it in the message.
+   It catches every link to the Daleel number, on the three pages. The contact is only counted when the person
+   confirms with "Send on WhatsApp": opening the window is not a contact. */
+(() => {
+  const KEEP = 'daleel_agency'; // the agency name, kept for the visit so it is typed once
+  const isDaleelChat = (a) => {
+    const href = a.getAttribute('href') || '';
+    return /wa\.me\/|whatsapp\.com\/send|^whatsapp:/.test(href) && href.includes(WHATSAPP_NUMBER) && a.id !== 'sendwa' && !a.classList.contains('wa-send');
+  };
+  const textOf = (href) => new URLSearchParams(href.split('?')[1] || '').get('text') || TALK_TEXT;
+  const withText = (href, text) => {
+    const [base, query] = href.split('?');
+    const q = new URLSearchParams(query || '');
+    q.set('text', text);
+    return `${base}?${q.toString().replace(/\+/g, '%20')}`;
+  };
+  // "Hi Daleel, I'd like a demo." -> "Hi Daleel, I'm with Betterhomes. I'd like a demo."
+  const personalise = (text, agency) => {
+    const m = text.match(/^(Hi Daleel(?: team)?[,!])\s*/);
+    const rest = m ? text.slice(m[0].length) : text;
+    return `${m ? m[1] : 'Hi Daleel,'} I'm with ${agency}. ${rest.charAt(0).toUpperCase()}${rest.slice(1)}`;
+  };
+
+  const box = document.createElement('dialog');
+  box.className = 'wa-ask';
+  box.setAttribute('aria-labelledby', 'wa-ask-h');
+  box.innerHTML = `
+    <form class="wa-ask-in" method="dialog" novalidate>
+      <div class="wa-ask-top">
+        <h2 id="wa-ask-h">One detail before we chat</h2>
+        <button class="round terms-x" type="button" data-close aria-label="Close"><span></span><span></span></button>
+      </div>
+      <label class="fld" for="waAgency"><span>Your real estate agency</span>
+        <input id="waAgency" type="text" autocomplete="organization" placeholder="Agency name" maxlength="80" required></label>
+      <p class="error" role="alert" hidden>Please enter the name of your agency.</p>
+      <div class="wa-bubble" aria-live="polite"><p></p><span>Your message</span></div>
+      <a class="btn btn-wa btn-lg btn-wide wa-send" target="_blank" rel="noopener"><i class="ic" aria-hidden="true">${ICONS['wa-brand']}</i>Send on WhatsApp</a>
+    </form>`;
+  document.body.append(box);
+  const field = $('#waAgency', box), err = $('.error', box), bubble = $('.wa-bubble p', box), go = $('.wa-send', box);
+  let current = null; // { href, text, section, label }
+
+  const esc = (t) => t.replace(/[&<>]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[ch]));
+  const paint = () => {
+    if (!current) return;
+    const agency = field.value.trim().replace(/\s+/g, ' ');
+    const ok = agency.length >= 2;
+    const shown = personalise(current.text, ok ? agency : '\u0000');
+    bubble.innerHTML = esc(shown).replace('\u0000', '<mark>your agency</mark>').replace(ok ? esc(agency) : '\u0001', `<mark class="set">${esc(agency)}</mark>`);
+    go.href = ok ? withText(current.href, personalise(current.text, agency)) : '#';
+    go.setAttribute('aria-disabled', ok ? 'false' : 'true');
+    go.classList.toggle('is-off', !ok);
+    if (ok) err.hidden = true;
+    return ok;
+  };
+  const open = (a) => {
+    const href = a.getAttribute('href');
+    const section = a.closest('section, footer, header, .dock, .sheet, dialog');
+    current = { href, text: textOf(href), section: section ? (section.id || section.className.split(' ')[0]) : 'page', label: (a.getAttribute('aria-label') || a.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 60) };
+    go.dataset.section = current.section;
+    go.dataset.label = current.label;
+    try { if (!field.value) field.value = sessionStorage.getItem(KEEP) || ''; } catch { /* private mode */ }
+    err.hidden = true;
+    paint();
+    if (box.showModal) box.showModal(); else box.setAttribute('open', '');
+    field.focus();
+    track('whatsapp_cta_click', { section: current.section, label: current.label }); // intent only, not a contact
+  };
+  const close = () => { if (box.open) box.close(); };
+
+  // every link to the Daleel number opens the window instead of WhatsApp
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest?.('a');
+    if (!a || !isDaleelChat(a)) return;
+    e.preventDefault();
+    e.stopImmediatePropagation(); // nothing else may count this click as a contact: not the page's tracking, not a later listener
+    open(a);
+  }, true);
+
+  field.addEventListener('input', paint);
+  $('[data-close]', box).addEventListener('click', close);
+  box.addEventListener('click', (e) => { if (e.target === box) close(); });
+  $('form', box).addEventListener('submit', (e) => { e.preventDefault(); go.click(); }); // Enter in the field
+  // the confirmed send: this is the contact
+  go.addEventListener('click', (e) => {
+    if (!paint()) { e.preventDefault(); err.hidden = false; field.focus(); return; }
+    const agency = field.value.trim().replace(/\s+/g, ' ');
+    try { sessionStorage.setItem(KEEP, agency); } catch { /* private mode */ }
+    const co = $('#coName');
+    if (co && !co.value) co.value = agency; // the start form asks for the same name
+    track('whatsapp_message_sent', { section: current.section, label: current.label });
+    // the agents' page has its own events, read by Tag Manager
+    if (document.body.classList.contains('page-agent')) track(/video call/i.test(current.text) ? 'team_call_requested' : 'team_chat_clicked', { from: current.section });
+    setTimeout(close, 150);
+  });
+})();
+
 /* live demo section: team availability, and the call card (clip plays while on screen, the timer runs) */
 if (!document.body.classList.contains('page-agent') && $('.tvc')) {
   const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -114,7 +211,8 @@ if (!document.body.classList.contains('page-agent')) {
     if (a.classList.contains('js-wa')) track('whatsapp_cta_click', { section: sec(a), label: label(a) });
     if (/^https?:/.test(href) && !href.includes(location.hostname)) {
       const h = new URL(href).hostname;
-      track(h.includes('whatsapp') || h.includes('wa.me') ? 'whatsapp_link_click' : 'outbound_click', { href, domain: h, section: sec(a), label: label(a) });
+      const toWa = h.includes('whatsapp') || h.includes('wa.me');
+      track(toWa ? 'whatsapp_link_click' : 'outbound_click', { href: toWa ? h : href, domain: h, section: a.dataset.section || sec(a), label: a.dataset.label || label(a) });
     }
     if (href.startsWith('mailto:')) track('email_link_click', { section: sec(a) });
   }, true);

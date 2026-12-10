@@ -350,7 +350,7 @@ $('#signbtn').addEventListener('click', () => {
     const where = a.closest('#team') ? 'band' : a.closest('#sign') ? 'sign' : a.closest('#faq') ? 'faq' : 'page';
     if (TEAM_WHATSAPP) a.href = waLink(msgs[kind], TEAM_WHATSAPP);
     a.addEventListener('click', e => {
-      track(kind === 'chat' ? 'team_chat_clicked' : 'team_call_requested', {from: where, online: status().on ? 'yes' : 'no'});
+      // counted once the person confirms the message in the agency window (main.js), not here
       if (!TEAM_WHATSAPP) { e.preventDefault(); alert('Preview: add the team WhatsApp number in TEAM_WHATSAPP to activate this button.'); }
     });
   });
