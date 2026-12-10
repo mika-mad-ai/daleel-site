@@ -20,8 +20,8 @@ const SHEET_ID = ''; // id of the Google Sheet that receives the requests
 const NOTIFY = ''; // e.g. 'sales@daleel.io'
 const SHEET = 'Free month requests'; // its own tab: created on the first request, existing tabs are left alone
 const HEAD = ['Received (Dubai time)', 'WhatsApp', 'Status', 'Page', 'Referrer', 'Source', 'Medium', 'Campaign', 'Language', 'Device',
-  'Company', 'Payment method', 'Terms', 'Completed (Dubai time)', 'Users', 'Payment', 'Stripe customer', 'Stripe subscription', 'Checkout session'];
-const COL = { number: 2, status: 3, company: 11, payment: 12, terms: 13, completed: 14, users: 15, paid: 16, customer: 17, subscription: 18, session: 19 };
+  'Company', 'Payment method', 'Terms', 'Completed (Dubai time)', 'Users', 'Payment', 'Stripe customer', 'Stripe subscription', 'Checkout session', 'Amount paid', 'Currency'];
+const COL = { number: 2, status: 3, company: 11, payment: 12, terms: 13, completed: 14, users: 15, paid: 16, customer: 17, subscription: 18, session: 19, amount: 20 };
 const PAYMENTS = { card: 'Card', bank_transfer: 'Bank transfer' };
 const STRIPE_VERSION = '2026-11-18.endive';
 
@@ -123,6 +123,9 @@ function confirmPayment(number, sessionId) {
   const body = JSON.parse(res.getContentText() || '{}');
   if (res.getResponseCode() !== 200) return { ok: false, error: 'server' };
   const paid = body.status === 'complete';
+  // what Stripe charged, in the currency's main unit (Stripe counts AED in fils)
+  const amount = paid && typeof body.amount_total === 'number' ? body.amount_total / 100 : null;
+  const currency = String(body.currency || '').toUpperCase();
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   let row = 0;
@@ -131,17 +134,20 @@ function confirmPayment(number, sessionId) {
     row = findRow(sheet, COL.session, sessionId, () => true);
     if (row) {
       sheet.getRange(row, COL.paid, 1, 3).setValues([[paid ? 'Card saved, ' + String(body.payment_status || '') : 'Not completed', String(body.customer || ''), String(body.subscription || '')]]);
-      if (paid) sheet.getRange(row, COL.status).setValue('Paid');
+      if (paid) {
+        sheet.getRange(row, COL.status).setValue('Paid');
+        if (amount !== null) sheet.getRange(row, COL.amount, 1, 2).setValues([[amount, currency]]);
+      }
     }
   } finally {
     lock.releaseLock();
   }
   if (paid && row && NOTIFY) {
     MailApp.sendEmail(NOTIFY, 'Daleel: card saved, subscription started (' + number + ')',
-      'WhatsApp number: ' + number + '\nStripe customer: ' + String(body.customer || '') + '\nStripe subscription: ' + String(body.subscription || '')
+      'WhatsApp number: ' + number + (amount !== null ? '\nAmount paid: ' + amount + ' ' + currency : '') + '\nStripe customer: ' + String(body.customer || '') + '\nStripe subscription: ' + String(body.subscription || '')
       + '\n\nCreate the access, then set the row to "Done" in the sheet.');
   }
-  return { ok: true, paid: paid };
+  return { ok: true, paid: paid, amount: amount, currency: currency };
 }
 
 function tab() {
