@@ -975,3 +975,11 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.12); }
 .wa-bubble mark.set { background: rgb(37 211 102 / 0.28); color: inherit; font-style: normal; font-weight: 600; }
 .wa-send.is-off { opacity: 0.5; box-shadow: none; }
 @media (prefers-reduced-motion: reduce) { .wa-ask[open] { animation: none; } }
+
+/* ---------- the Daleel Terms: in the window and on their own page ---------- */
+.terms-body ul { margin: 0; padding-left: 1.2em; list-style: disc; display: grid; gap: 6px; }
+.terms-keys { display: grid; gap: 10px; padding: 16px 18px; border-radius: 16px; background: var(--clay); color: var(--ink); }
+.terms-keys-h { font-family: var(--display); font-weight: 500; font-size: 1.05rem; }
+.terms-doc { overflow: visible; padding: 0; margin-top: clamp(28px, 4vw, 48px); font-size: 1rem; }
+.terms-doc h3 { font-size: 1.3rem; margin-top: 26px; scroll-margin-top: calc(var(--bar-h) + 16px); }
+.legal a { white-space: nowrap; }

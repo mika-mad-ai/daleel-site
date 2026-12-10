@@ -607,7 +607,7 @@ new ResizeObserver(railProgress).observe(rail);
 /* start form, in steps: 1) the WhatsApp number, 2) company, number of users and terms, 3) the card, saved on the
    page with Stripe (only when STRIPE_PK is set). Each step is saved to the team's sheet, so a number is kept even
    if the next step is left unfinished. The number only ever goes to that sheet and to Stripe's records of the
-   subscription: never to analytics, never in an address, never stored in the browser. */
+   subscription: never to analytics, never in an address, never stored in the browser. The same holds for the email. */
 (() => {
   // campaign of the landing page, kept for the visit so it survives a change of page
   const KEY = 'daleel_campaign';
@@ -630,7 +630,7 @@ new ResizeObserver(railProgress).observe(rail);
   });
   const steps = $$('.start-step', form);
   const input = $('#waNumber'), error = $('#waError');
-  const company = $('#coName'), users = $('#userCount'), terms = $('#termsOk'), moreError = $('#moreError');
+  const company = $('#coName'), email = $('#coEmail'), users = $('#userCount'), terms = $('#termsOk'), moreError = $('#moreError');
   const done = $('.lead-done', form), fail = $('.lead-fail', form), trap = $('input[name="website"]', form);
   const clean = (v) => v.replace(/[^\d+]/g, '').replace(/(?!^)\+/g, '');
   const valid = (v) => /^\+?\d{9,15}$/.test(v);
@@ -731,7 +731,7 @@ new ResizeObserver(railProgress).observe(rail);
   input.addEventListener('input', () => { if (!started) { started = true; ga('form_start', { form_id: 'start', form_step: 1 }); } });
   $('#startEdit').addEventListener('click', () => { show(1); input.focus(); });
   $('#payEdit').addEventListener('click', () => { closeCheckout(); show(2); company.focus(); });
-  [company, users, terms].forEach((el) => el.addEventListener('input', () => setMore('')));
+  [company, email, users, terms].forEach((el) => el.addEventListener('input', () => setMore('')));
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -756,10 +756,12 @@ new ResizeObserver(railProgress).observe(rail);
     const n = count();
     users.value = n;
     if (name.length < 2) { setMore('Please enter your company name.'); company.focus(); ga('form_error', { form_id: 'start', form_step: 2, error: 'company' }); return; }
-    if (!terms.checked) { setMore('Please accept the Terms & Conditions to continue.'); terms.focus(); ga('form_error', { form_id: 'start', form_step: 2, error: 'terms' }); return; }
+    const mail = email.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)) { setMore('Please enter the email address your order should be sent to.'); email.focus(); ga('form_error', { form_id: 'start', form_step: 2, error: 'email' }); return; }
+    if (!terms.checked) { setMore('Please confirm that you have read the Daleel Terms.'); terms.focus(); ga('form_error', { form_id: 'start', form_step: 2, error: 'terms' }); return; }
     setMore('');
     busy(true);
-    const answer = await send({ step: 2, company: name, users: n, payment: 'card', terms: 'accepted', checkout: STRIPE_PK ? 'embedded' : '' });
+    const answer = await send({ step: 2, company: name, email: mail, users: n, payment: STRIPE_PK ? 'card' : 'bank_transfer', terms: 'accepted', terms_version: '1.0', checkout: STRIPE_PK ? 'embedded' : '' });
     busy(false);
     if (!answer || answer.ok !== true) { fail.hidden = false; ga('form_error', { form_id: 'start', form_step: 2, error: 'server' }); return; }
     // counted once: going back to change the number of users does not sign up twice

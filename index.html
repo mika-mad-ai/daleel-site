@@ -151,7 +151,7 @@
     "price": "1000",
     "priceCurrency": "AED",
     "url": "https://daleel.io/#start",
-    "description": "Launch offer: AED 1,000 a month per user for the first year. First 2 months: automatically refunded the same day you cancel. Agency-wide access on request."
+    "description": "Launch offer: AED 1,000 a month per user for the first year. 2-month trial: cancel by email and get 100% of your fees back. Agency-wide access on request."
    }
   },
   {
@@ -409,12 +409,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <button class="btn prompt-go" type="submit"><span>Continue</span><i data-icon="arrow"></i></button>
         </div>
         <p class="error" id="waError" role="alert" hidden>Enter a full number with its country code, for example +971 50 123 4567.</p>
-        <p class="start-sub">First 2 months: automatically refunded the same day you cancel.</p>
+        <p class="start-sub">2-month trial: cancel by email and get 100% of your fees back.</p>
       </div>
       <div class="start-step start-more glass" data-step="2" hidden>
         <p class="start-num"><i data-icon="check"></i><span id="startNumber"></span><button class="linklike" id="startEdit" type="button">Change</button></p>
         <label class="fld" for="coName"><span>Company name</span>
           <input id="coName" name="company_name" type="text" autocomplete="organization" placeholder="Your agency" required></label>
+        <label class="fld" for="coEmail"><span>Work email, to receive your order</span>
+          <input id="coEmail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="name@agency.com" required></label>
         <div class="fld">
           <label for="userCount"><span>Number of users</span></label>
           <div class="qty">
@@ -423,20 +425,20 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <button class="qty-b" id="userMore" type="button" aria-label="One user more">+</button>
           </div>
           <p class="qty-total" aria-live="polite"><span class="qty-unit">AED 1,000 per user per month</span><span class="qty-sum"><span>Total</span><strong id="userTotal">AED 1,000</strong><span>a month</span></span></p>
-          <p class="qty-vat">Prices exclude VAT.</p>
+          <p class="qty-vat">Prices exclude VAT. Daleel is not registered for VAT today and charges none. If it registers, VAT at the legal rate is added from that date.</p>
         </div>
-        <label class="terms-check"><input id="termsOk" type="checkbox"><span>I accept the <button class="linklike" id="termsOpen" type="button">Terms &amp; Conditions</button>. Full refund if you cancel within the first two months.</span></label>
+        <label class="terms-check"><input id="termsOk" type="checkbox"><span>I have read the <button class="linklike" id="termsOpen" type="button">Daleel Terms</button>. The Trial Period lasts 2 months: if I cancel by email before it ends, 100% of the fees are refunded. If I do not cancel, a fixed 12-month term starts and cannot be ended early.</span></label>
         <p class="error" id="moreError" role="alert" hidden></p>
         <button class="btn btn-lg btn-wide start-send" type="submit"><span>Start now</span><i data-icon="arrow"></i></button>
-        <p class="fine" id="startFine">Nothing is charged today. We send you the payment details on WhatsApp.</p>
+        <p class="fine" id="startFine">Nothing is charged today. We email you your order and the first invoice. Your agreement starts when you pay it.</p>
       </div>
       <div class="start-step start-more start-pay glass" data-step="3" hidden>
         <p class="start-num"><i data-icon="check"></i><span id="startSummary"></span><button class="linklike" id="payEdit" type="button">Change</button></p>
         <div class="checkout" id="checkout" aria-live="polite"></div>
-        <p class="fine">Secure payment by Stripe. First 2 months: automatically refunded the same day you cancel.</p>
+        <p class="fine">Secure payment by Stripe. 2-month trial: cancel by email and get 100% of your fees back.</p>
       </div>
       <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <p class="start-done lead-done" id="startDone" role="status" hidden>Got it! We'll message you on WhatsApp to set you up.</p>
+      <p class="start-done lead-done" id="startDone" role="status" hidden>Got it! We are preparing your order and will send it to your email.</p>
       <p class="lead-fail" role="alert" hidden>Something went wrong. <a class="js-talk" href="https://wa.me/971501305942" target="_blank" rel="noopener">Message us directly on WhatsApp</a></p>
     </form>
   </div>
@@ -638,7 +640,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <ol class="days" data-stagger>
         <li><span class="day">Day 1</span><div><h3>Live on WhatsApp</h3><p>Brokers forward their first clients. Nothing to install.</p></div></li>
         <li><span class="day">Days 2 to 59</span><div><h3>Daleel works your pipeline</h3><p>Research, reports, pitches, negotiation, viewings. Day and night.</p></div></li>
-        <li><span class="day">Day 60</span><div><h3>You decide</h3><p>Keep Daleel working, or cancel and get fully refunded.</p></div></li>
+        <li><span class="day">Day 60</span><div><h3>You decide</h3><p>Keep Daleel for a 12-month term, or cancel by email and get fully refunded.</p></div></li>
       </ol>
     </div>
     <aside class="price reveal glass" aria-label="Pricing">
@@ -646,7 +648,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <p class="price-big">AED 30,000 <span class="per">a month</span></p>
       <p class="price-alt">AED 18,000 for agencies that agree to a case study. Limited time.</p>
       <ul class="ticks" data-stagger>
-        <li><i data-icon="check"></i>First 2 months: automatically refunded the same day you cancel</li>
+        <li><i data-icon="check"></i>2-month trial: cancel by email and get 100% of your fees back</li>
         <li><i data-icon="check"></i>Launch offer: AED 1,000 a month per user for the first year</li>
         <li><i data-icon="check"></i>0 commission taken on any deal</li>
       </ul>
@@ -743,58 +745,156 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 <dialog class="terms" id="terms" aria-labelledby="terms-h">
   <div class="terms-top">
-    <h2 id="terms-h">Terms &amp; Conditions</h2>
+    <h2 id="terms-h">Daleel Terms</h2>
     <button class="round terms-x" id="termsClose" type="button" aria-label="Close"><span></span><span></span></button>
   </div>
   <div class="terms-body" id="termsBody">
-    <p class="terms-version">Daleel Subscription Terms and Conditions. Version 1.0. Effective date: the day you subscribe.</p>
-    <h3>1. About these Terms</h3>
-    <p><strong>1.1 Parties.</strong> These terms and conditions (the "Terms") form a binding agreement between <strong>DALEEL TECHNOLOGY LIMITED</strong>, a private company registered in the Dubai International Financial Centre (DIFC), United Arab Emirates, under Commercial Licence No. CL13096, with its registered office at Gate Avenue, South Zone, Level 1, GA-00-SZ-01-FX-14, Dubai International Financial Centre, Dubai ("Daleel" or the "Provider"), and the real estate agency, brokerage or broker that subscribes to the Solution on the Website (the "Customer").</p>
-    <p><strong>1.2 The Solution.</strong> Daleel provides a software solution that supports real estate agencies and brokers in their sales prospecting (the "Solution"). The Solution is offered through the website daleel.io and its subdomains (the "Website") and through the channels Daleel makes available, such as WhatsApp.</p>
-    <p><strong>1.3 Acceptance.</strong> The Customer accepts these Terms by ticking the acceptance box and completing the subscription on the Website. The person who subscribes confirms that they are at least 18 years old and authorised to bind the Customer. When they subscribe on behalf of an agency, the agency is the Customer.</p>
-    <p><strong>1.4 Professional use.</strong> The Solution is intended for real estate professionals acting in the course of their business. It is not offered to consumers.</p>
-    <p><strong>1.5 Order forms.</strong> Agency plans and custom offers may be agreed in a separate order form or agreement signed with Daleel. These Terms apply to them, except where that order form or agreement provides otherwise.</p>
-    <h3>2. Licence, Users and Price</h3>
-    <p><strong>2.1 Licence.</strong> Daleel grants the Customer a non-exclusive, non-transferable right to access and use the Solution for its internal business purposes for the duration of its subscription.</p>
-    <p><strong>2.2 Users.</strong> The subscription is priced per named user. The Customer chooses the number of users at checkout. Each user account is personal and may not be shared between several people.</p>
-    <p><strong>2.3 Price.</strong> The price per user is the one shown on the Website and confirmed at checkout. It is stated in UAE dirhams (AED), per user per month, excluding VAT. VAT is added at the rate in force in the United Arab Emirates (currently 5%), where applicable. The subscription price is the only amount payable for the Solution: Daleel takes no commission on the Customer's transactions.</p>
-    <p><strong>2.4 Additional users.</strong> The Customer may add users at any time, from its account or by written request to Daleel (email or WhatsApp is sufficient). No new agreement or signature is required. Each additional user is charged at the same price per user as the Customer's existing users, and the first month of a user added mid-month is charged pro rata. An additional user follows the same monthly billing cycle as the other users and renews with them under clause 3.4.</p>
-    <p><strong>2.5 Price guarantee.</strong> The price per user confirmed at checkout applies to all of the Customer's users, initial or additional, and may only be changed under clause 3.5.</p>
-    <h3>3. Satisfaction Guarantee, Renewal and Cancellation</h3>
-    <p><strong>3.1 Start of the subscription.</strong> The subscription starts on the day the Customer completes the subscription and the first payment on the Website (the "Start Date"). Access for the users chosen at checkout is activated on that day.</p>
-    <p><strong>3.2 Satisfaction guarantee.</strong> The first two (2) months from the Start Date form the "Initial Period". If the Customer is not satisfied with the Solution, it may cancel its subscription, from its account or by written notice to Daleel, no later than the last day of the Initial Period. Daleel then <strong>refunds in full all amounts paid for the Initial Period</strong> within thirty (30) days, to the payment method used, and the subscription ends with no further obligation for either party, except for clauses 6.2 (Confidentiality) and 7.1 (Intellectual property and feedback), which survive. The satisfaction guarantee applies to a Customer's first subscription only.</p>
-    <p><strong>3.3 No commitment.</strong> The subscription has <strong>no minimum term and no commitment</strong>. The Customer may cancel its subscription, or reduce the number of active users, at any time, from its account or by written notice to Daleel. Except where clause 3.2 applies, the cancellation or reduction takes effect at the end of the monthly period already paid: the users concerned keep access until then, and no further payment is charged for them.</p>
-    <p><strong>3.4 Automatic renewal.</strong> The subscription renews automatically every month, on the same day of the month as the Start Date, for all active users, until it is cancelled under clause 3.2 or 3.3 or terminated under clause 8.3. Daleel may end the subscription with effect from a renewal date by giving the Customer written notice at least thirty (30) days in advance.</p>
-    <p><strong>3.5 Price on renewal.</strong> Daleel may change the price per user for a renewal period by informing the Customer by email at least sixty (60) days before the renewal date. If the Customer does not accept the new price, it may cancel its subscription under clause 3.3 before that date. Otherwise, the new price applies from the renewal date.</p>
-    <h3>4. Payment</h3>
-    <p><strong>4.1 Payment method.</strong> At checkout, the Customer registers a payment card or another payment method accepted on the Website. Payments are processed by a third-party payment provider, and Daleel does not store full card details.</p>
-    <p><strong>4.2 Billing.</strong> The Customer authorises Daleel to charge the registered payment method on the Start Date, then monthly in advance on the same day of each month, for all active users, for as long as the subscription continues. Pro rata amounts for users added during a month are charged with the next monthly payment.</p>
-    <p><strong>4.3 Invoices.</strong> Daleel issues an invoice for each payment, as a tax invoice where VAT applies, and sends it to the email address of the Customer's account.</p>
-    <p><strong>4.4 Failed payments.</strong> If a payment fails, Daleel informs the Customer and may retry the payment. If the amount is still unpaid seven (7) days after this notice, Daleel may suspend access to the Solution until payment is made. Suspension does not end the subscription or the amounts due.</p>
-    <p><strong>4.5 Refunds.</strong> Amounts paid are not refundable, except under the satisfaction guarantee (clause 3.2), on termination for Daleel's breach (clause 8.3), or where the law requires it.</p>
-    <h3>5. Customer Responsibilities</h3>
-    <p><strong>5.1 Account.</strong> The Customer provides accurate information when subscribing, keeps its users' login credentials secure and is responsible for all use of its users' accounts.</p>
-    <p><strong>5.2 Acceptable use.</strong> The Customer shall not copy, resell or redistribute the Solution or the data it provides; extract data by scraping or other automated means beyond the normal use of the Solution or the API access granted to it; attempt to reverse engineer the Solution or bypass its security; or use the Solution for any unlawful purpose.</p>
-    <p><strong>5.3 Communications with third parties.</strong> Messages, analyses and offers sent to buyers, sellers or other contacts through the Solution are sent on the Customer's behalf. The Customer is responsible for their content, for having any consent required to contact these persons, and for complying with applicable laws and regulations, including the rules of the Dubai Land Department and RERA on real estate brokerage and advertising, and the policies of the messaging platforms used, such as WhatsApp.</p>
-    <h3>6. Data and Confidentiality</h3>
-    <p><strong>6.1 Data.</strong> The Customer remains the owner of its data. Daleel processes it solely to provide the Solution, in accordance with applicable data protection laws and the Privacy Policy published on the Website.</p>
-    <p><strong>6.2 Confidentiality.</strong> Each party keeps confidential any non-public information of the other party that it learns in connection with the subscription (for example unreleased features, the product roadmap or the Customer's business data), during the subscription and for three (3) years after it ends.</p>
-    <p><strong>6.3 Client reference.</strong> Daleel may name the Customer as a client and display its logo in its sales materials. The Customer may withdraw this permission at any time by written notice to Daleel.</p>
-    <h3>7. Intellectual Property and Information Provided</h3>
-    <p><strong>7.1 Intellectual property and feedback.</strong> The Solution remains the exclusive property of Daleel. Feedback, suggestions and ideas provided by the Customer may be freely used by Daleel to improve the Solution, without compensation or any ownership right for the Customer.</p>
-    <p><strong>7.2 Market data and AI-generated content.</strong> The Solution combines third-party data, such as property portals and official Dubai Land Department data, with prices, valuations, scores and analyses generated by artificial intelligence. This information is provided for information purposes only. It may be incomplete, delayed or inaccurate, and it does not constitute financial, investment or legal advice. The Customer is responsible for checking information before relying on it or sharing it with its clients.</p>
-    <p><strong>7.3 No guaranteed results.</strong> Daleel does not guarantee any number of leads, transactions or commissions from the use of the Solution.</p>
-    <h3>8. Availability, Liability and Termination</h3>
-    <p><strong>8.1 Availability.</strong> Daleel makes reasonable efforts to keep the Solution available and may update or improve its features. Maintenance or events outside Daleel's control may cause interruptions.</p>
-    <p><strong>8.2 Liability.</strong> Except in case of gross negligence or wilful misconduct, Daleel's total liability under these Terms is limited to the amounts actually paid by the Customer in the twelve (12) months preceding the event giving rise to the claim. Daleel is not liable for indirect losses, such as loss of profit, commissions, business or data.</p>
-    <p><strong>8.3 Termination for breach.</strong> Either party may terminate the subscription in case of material breach by the other party that is not remedied within thirty (30) days of written notice. If the Customer terminates for Daleel's breach, Daleel refunds any amount already paid for the period after termination.</p>
-    <p><strong>8.4 Suspension for misuse.</strong> Daleel may suspend a user's access without notice if it reasonably believes that the account is being used in breach of clause 5.2 or 5.3. Daleel then informs the Customer without delay.</p>
-    <h3>9. General Provisions</h3>
-    <p><strong>9.1 Changes to these Terms.</strong> Daleel may update these Terms. It informs Customers of material changes by email at least thirty (30) days before they take effect. Unless the law requires otherwise, changes apply to an existing subscription from its next renewal date, and never change the price of a monthly period already in progress.</p>
-    <p><strong>9.2 Notices.</strong> Notices to Daleel are sent by email to admin@daleel.io. Notices to the Customer are sent to the email address of its account. A request to add users may also be sent by WhatsApp to +971 50 130 5942.</p>
-    <p><strong>9.3 Governing law and disputes.</strong> These Terms are governed by the laws of the Emirate of Dubai and the applicable federal laws of the United Arab Emirates. Any dispute falls under the exclusive jurisdiction of the Dubai Courts.</p>
-    <p><strong>9.4 Language.</strong> These Terms are drafted in English. In case of translation, the English version prevails.</p>
-    <p><strong>9.5 Entire agreement.</strong> These Terms, the subscription confirmed at checkout and the Privacy Policy form the entire agreement between the parties on their subject. If any provision is held invalid, the other provisions remain in force.</p>
+    <p class="terms-version">Daleel Terms. Version 1.0. Effective date: 15 December 2026.</p>
+    <h3 id="key-terms">Key terms</h3>
+    <p>These Terms apply to every Order placed with Daleel Technology Limited. The seven points below matter most. Their numbers are in the Plan Summary of the Order.</p>
+    <div class="terms-keys"><p class="terms-keys-h">Key terms</p><p><strong>1. Price.</strong> The Customer pays the Fees in the Plan Summary for each User. Prices exclude VAT.</p><p><strong>2. Trial Period and refund.</strong> The Customer can cancel at any time in the Trial Period. Daleel then refunds all the Fees it received for the Trial Period.</p><p><strong>3. Automatic Annual Term.</strong> If the Customer does not cancel by the Cancellation Deadline, a fixed Annual Term starts. The Customer cannot end the Annual Term early. Every monthly Fee of the Annual Term is payable, whether or not the Service is used. The Annual Term renews unless a party gives notice by the Non-Renewal Deadline.</p><p><strong>4. Usage.</strong> Each User can use the Service within the Included Usage and the Fair Use and Acceptable Use Policy.</p><p><strong>5. Outputs and liability.</strong> Outputs can be wrong and the Customer must check them. Daleel's liability is limited to the Liability Cap. Daleel is not liable for lost profit or lost commission.</p><p><strong>6. Publicity.</strong> Daleel may name the Customer as a customer, use its name and logo free of charge, and publish a case study.</p><p><strong>7. Law and courts.</strong> DIFC law applies. The DIFC Courts decide disputes, in the Small Claims Tribunal where the claim allows.</p></div>
+    <h3 id="1-the-parties-and-the-agreement">1. The parties and the Agreement</h3>
+    <p><strong>1.1</strong> "Daleel" is Daleel Technology Limited, a company registered in the Dubai International Financial Centre (DIFC) under Commercial Licence CL13096. Its registered office is Unit GA-00-SZ-01-FX-14, Level 1, Gate Avenue, South Zone, DIFC, Dubai, United Arab Emirates.</p>
+    <p><strong>1.2</strong> The "Customer" is the business or licensed professional named in the Order.</p>
+    <p><strong>1.3</strong> The Agreement between Daleel and the Customer is made of the Order, these Terms and the Policies. If they conflict, the Order comes first, then the Data Processing Terms for personal data matters, then these Terms, then the other Policies.</p>
+    <p><strong>1.4</strong> No other terms apply. Terms that the Customer puts on a purchase order or sends in any other way have no effect.</p>
+    <p><strong>1.5</strong> Words with capital letters are defined in section 22 or in the Order.</p>
+    <h3 id="2-who-can-be-a-customer">2. Who can be a Customer</h3>
+    <p><strong>2.1</strong> The Service is for businesses and licensed professionals only. By accepting an Order, the Customer confirms that:</p>
+    <ul><li>it is a company, or an individual who holds the licence or registration that their professional activity requires;</li><li>it buys the Service for its business or profession and not for personal or household use;</li><li>the details it gave for the Order are true and complete;</li><li>neither it nor its owners are subject to sanctions that apply in the United Arab Emirates.</li></ul>
+    <p><strong>2.2</strong> The person who accepts an Order confirms that they have authority to bind the Customer.</p>
+    <p><strong>2.3</strong> Daleel may ask at any time for proof of a licence, a registration or an authority. Daleel may refuse any Order.</p>
+    <h3 id="3-how-the-agreement-starts">3. How the Agreement starts</h3>
+    <p><strong>3.1</strong> An Order is an offer by Daleel. It stays open until the expiry date written in it.</p>
+    <p><strong>3.2</strong> The Customer accepts an Order in the way the Order states. Where the Order states that payment is acceptance, the Agreement starts when Daleel receives the first payment in full from the Customer.</p>
+    <p><strong>3.3</strong> An Order that is not accepted by its expiry date lapses, and neither party owes anything. Daleel may accept or return a payment that arrives later.</p>
+    <p><strong>3.4</strong> After acceptance Daleel activates the Users and confirms by email the Activation Date and the dates that follow from it. Those confirmed dates apply.</p>
+    <p><strong>3.5</strong> The Order, its acceptance and all notices may be made and kept in electronic form. Daleel's records of the Order, the emails and the payments are evidence of the Agreement, unless the Customer shows that they are wrong.</p>
+    <h3 id="4-the-service">4. The Service</h3>
+    <p><strong>4.1</strong> The Service is the Daleel assistant and the features that Daleel makes available to Users under the Plan. Daleel delivers it through WhatsApp, through its web application or through another channel that Daleel chooses.</p>
+    <p><strong>4.2</strong> Daleel provides the Service with reasonable skill and care. Daleel does not promise that the Service will be uninterrupted or free of errors. Daleel may pause the Service for maintenance or for security.</p>
+    <p><strong>4.3</strong> Daleel may change the Service, including its features, AI models, sources of information and channels. Section 6.3 protects the Customer's usage during a fixed term.</p>
+    <p><strong>4.4</strong> The Service depends on services that Daleel does not control, including WhatsApp, AI model providers, telecommunications and hosting. Daleel does not promise that any of them stays available or unchanged. If one of them stops, changes or restricts Daleel's use, Daleel may deliver the Service through another channel or provider, and this is not a breach.</p>
+    <p><strong>4.5</strong> If, for a reason other than a suspension under section 16.1, Daleel does not make the Service available to the Customer through any channel for longer than the Outage Period, either party may end the Agreement by notice. Daleel then refunds the Fees paid for the period after the Service stopped. This is the Customer's only remedy for unavailability.</p>
+    <p><strong>4.6</strong> Daleel has no duty to provide a particular feature, interface or tool unless the Plan Summary lists it, and the Customer does not rely on any future feature. Free, beta and preview features may be withdrawn at any time.</p>
+    <h3 id="5-users">5. Users</h3>
+    <p><strong>5.1</strong> Only the Users named in the User Schedule may use the Service. A User is one individual, identified by one WhatsApp number. A User's access must not be shared.</p>
+    <p><strong>5.2</strong> The Customer is responsible for its Users and for everything done through their numbers. It makes sure that each User follows the User Rules.</p>
+    <p><strong>5.3</strong> The Fees are due for the number of Users stated in the Order from the Activation Date, even if the Customer names some Users later.</p>
+    <p><strong>5.4</strong> The Customer may add Users at any time. An added User is charged at the price in the Plan Summary from its activation to the end of the current term and has no Trial Period of its own.</p>
+    <p><strong>5.5</strong> The Customer cannot reduce the number of Users during an Annual Term or a Renewal Term. It may reduce the number from the next Renewal Term by notice given by the Non-Renewal Deadline.</p>
+    <p><strong>5.6</strong> When an individual leaves the Customer or changes role, the Customer may ask Daleel to replace that User with another individual at no charge. Daleel may refuse a replacement that is used to share one User between several people.</p>
+    <h3 id="6-included-usage-limits-and-credits">6. Included Usage, limits and credits</h3>
+    <p><strong>6.1</strong> Each User may use the Service within the Included Usage and within the Fair Use and Acceptable Use Policy.</p>
+    <p><strong>6.2</strong> When a User reaches a limit, the Service may refuse or delay further requests until the limit resets. Unused Included Usage does not carry over and has no cash value.</p>
+    <p><strong>6.3</strong> Daleel may change how usage is measured, including by introducing credits or limits for a day, a week or another period. During an Annual Term or a Renewal Term, each User keeps at least the Guaranteed Minimum, in the old measure or in its equivalent under the new one as Daleel reasonably determines.</p>
+    <p><strong>6.4</strong> Daleel may offer extra usage or credits for an extra price. Buying them is optional. They can be bought only through Daleel's web application or by an Order, never inside a WhatsApp conversation. Daleel shows the price, the expiry and the refund rule before each purchase. Unless stated otherwise at that time, extra usage and credits are not refundable and end on the expiry shown.</p>
+    <h3 id="7-trial-period-cancellation-and-refund">7. Trial Period, cancellation and refund</h3>
+    <p><strong>7.1</strong> The Trial Period starts on the Activation Date and lasts for the time stated in the Plan Summary.</p>
+    <p><strong>7.2</strong> The Customer may cancel at any time until the Cancellation Deadline by sending a Cancellation Notice. A message to the Daleel assistant, or any other message in WhatsApp, is not a Cancellation Notice.</p>
+    <p><strong>7.3</strong> When Daleel receives a Cancellation Notice by the Cancellation Deadline:</p>
+    <ul><li>the Agreement ends and the Users are deactivated on the day of receipt;</li><li>no Annual Term starts;</li><li>Daleel refunds all the Fees it received for the Trial Period, within the Refund Period, to the account that paid them;</li><li>any unpaid invoice for the Trial Period is cancelled.</li></ul>
+    <p><strong>7.4</strong> Unless the Order says otherwise, the Trial Period and its refund apply once for each Customer and once for each User number. No refund is due where the Customer has reversed or disputed the payment with its bank or card issuer, or where Daleel has ended the Agreement for a serious breach of section 11.</p>
+    <p><strong>7.5</strong> If an invoice for the Trial Period is not paid by its Payment Due Date, Daleel may suspend the Users and may end the Agreement by notice. Unless Daleel ends the Agreement, the Annual Term starts under section 8.</p>
+    <h3 id="8-annual-term-and-renewal">8. Annual Term and renewal</h3>
+    <p><strong>8.1</strong> If Daleel has not received a Cancellation Notice by the Cancellation Deadline, the Annual Term starts on the day after the Trial Period ends and lasts for the time stated in the Plan Summary.</p>
+    <p><strong>8.2</strong> The Annual Term is a fixed term. The Customer cannot end it early and cannot reduce the number of Users during it. Sections 4.5 and 16.3 are the only exceptions.</p>
+    <p><strong>8.3</strong> The Fee for each month of the Annual Term is payable on its due date, whether or not the Users use the Service. Fees are not refundable unless the Agreement says so.</p>
+    <p><strong>8.4</strong> At the end of the Annual Term the Agreement renews for a Renewal Term, and then again at the end of each Renewal Term, unless either party gives notice of non-renewal by the Non-Renewal Deadline. Each Renewal Term is a fixed term to which sections 8.2 and 8.3 apply.</p>
+    <p><strong>8.5</strong> Daleel may change the Fees and the Included Usage for a Renewal Term by notice given at least the Renewal Change Notice Period before that Renewal Term starts. If the Customer does not accept the change, it gives notice of non-renewal.</p>
+    <p><strong>8.6</strong> Daleel sends the reminders listed in the Plan Summary before the Cancellation Deadline and before each Non-Renewal Deadline. A deadline applies even if a reminder is not received.</p>
+    <h3 id="9-fees-and-payment">9. Fees and payment</h3>
+    <p><strong>9.1</strong> The Customer pays the Fees stated in the Plan Summary. Daleel invoices them in advance at the intervals stated there.</p>
+    <p><strong>9.2</strong> The Customer pays each invoice by its Payment Due Date, in UAE dirhams, in full, without set-off or deduction, by a payment method stated in the Order. Bank charges are paid by the Customer.</p>
+    <p><strong>9.3</strong> Payments must come from an account in the Customer's name. Daleel may return a payment made by anyone else.</p>
+    <p><strong>9.4</strong> If the Customer pays by card, it authorises Daleel's payment provider to charge each Fee on its due date. The Customer may withdraw that authorisation at any time. Withdrawing it does not end the Agreement and does not cancel any Fee. Daleel then invoices the Fees for payment by bank transfer.</p>
+    <p><strong>9.5</strong> The Customer tells Daleel in writing of any error in an invoice before the Payment Due Date and pays the part that is not in dispute. It contacts Daleel before it disputes a charge with its bank or card issuer.</p>
+    <p><strong>9.6</strong> On any overdue amount Daleel may charge the Late Payment Charge from the due date until payment, and may recover its reasonable costs of collection.</p>
+    <p><strong>9.7</strong> If an amount stays unpaid for the Suspension Period after a reminder, Daleel may suspend all Users until it is paid. Suspension does not reduce the Fees and does not extend any term.</p>
+    <p><strong>9.8</strong> Daleel may deduct any amount the Customer owes from any refund.</p>
+    <h3 id="10-vat-and-other-taxes">10. VAT and other taxes</h3>
+    <p><strong>10.1</strong> All Fees and prices exclude VAT and any other tax.</p>
+    <p><strong>10.2</strong> On the effective date of this version, Daleel is not registered for VAT and charges none. If VAT becomes chargeable on the Service, Daleel adds VAT at the legal rate to the Fees from the date the law requires, and the Customer pays it against a tax invoice.</p>
+    <p><strong>10.3</strong> If the law requires the Customer to withhold tax from a payment, the Customer increases the payment so that Daleel receives the full Fee.</p>
+    <h3 id="11-rules-of-use">11. Rules of use</h3>
+    <p><strong>11.1</strong> The Customer and its Users use the Service only for the Customer's own real estate business, lawfully, and in line with the Policies.</p>
+    <p><strong>11.2</strong> The Customer holds every licence, registration and permit that its activity requires and keeps them valid. It complies with the laws and professional rules that apply to it, including those on brokerage, advertising, marketing calls and messages, and personal data.</p>
+    <p><strong>11.3</strong> The Customer and its Users must not:</p>
+    <ul><li>let anyone who is not a User use the Service;</li><li>resell the Service or the Outputs, or provide them to others as a service;</li><li>copy or extract Outputs or data in bulk, or use them to build a database or a competing product;</li><li>reverse engineer the Service, test its security or get around its limits;</li><li>send requests to the Service through automated tools;</li><li>give the Service unlawful content, personal data that they have no right to share, or special categories of personal data;</li><li>use the Service to send unsolicited marketing, to mislead or harass anyone, or to pretend to be someone else;</li><li>present an Output as a valuation, a certificate or an official document.</li></ul>
+    <p><strong>11.4</strong> Where the Customer uses the Service to send a message or a page to its own client, the Customer is the sender. It is responsible for the content and for the client's agreement to receive it.</p>
+    <p><strong>11.5</strong> Daleel may limit or suspend a User who breaks these rules or the Policies.</p>
+    <h3 id="12-outputs-and-the-limits-of-the-service">12. Outputs and the limits of the Service</h3>
+    <p><strong>12.1</strong> Outputs are produced by automated systems, including AI models, from sources of varying quality. An Output may be wrong, incomplete or out of date. Daleel does not promise that any Output is accurate, complete or fit for a particular purpose.</p>
+    <p><strong>12.2</strong> The Service draws on categories of information such as public property listings, records published by public bodies, map and location data, and information given by brokers and customers. Sources change and may stop.</p>
+    <p><strong>12.3</strong> The Customer checks each Output before it relies on it or passes it to anyone. The Customer alone is responsible for the advice and the service it gives its own clients.</p>
+    <p><strong>12.4</strong> Outputs are not valuation, legal, tax, financial or investment advice, and are not an offer to buy, sell or lease.</p>
+    <p><strong>12.5</strong> Daleel provides technology. Daleel is not a real estate broker and does not act for the Customer, its clients or anyone else in a transaction.</p>
+    <p><strong>12.6</strong> Where a User asks the Daleel assistant to contact a broker about a listing:</p>
+    <ul><li>Daleel makes the contact itself and decides how the Daleel assistant introduces itself and what it says, within the law and the rules of the messaging platform;</li><li>the Daleel assistant cannot commit the Customer to anything. Any offer, viewing, form, commission arrangement or agreement is made by the Customer directly with the other party;</li><li>the other broker may not reply, may refuse, or may give information that is wrong. Daleel passes on what it receives and does not check it;</li><li>Daleel may give what it learns to more than one customer. The Customer has no exclusive right to it;</li><li>where a User asks Daleel to pass on the User's name, licence number or contact details, the Customer confirms that they are true and authorises Daleel to share them.</li></ul>
+    <p><strong>12.7</strong> Users can reach Daleel's team through the support channels in the Plan Summary.</p>
+    <h3 id="13-data-and-confidentiality">13. Data and confidentiality</h3>
+    <p><strong>13.1</strong> Customer Content stays the Customer's. The Customer allows Daleel to use Customer Content to provide, secure, support and improve the Service, including through review by Daleel's team. The Customer confirms that it has the right to give Daleel all Customer Content, including the personal data of its clients.</p>
+    <p><strong>13.2</strong> Daleel does not give one customer's Customer Content to another customer. Daleel does not use Customer Content to train AI models.</p>
+    <p><strong>13.3</strong> Daleel owns the Service Data and the Market Information. Daleel may use them for any purpose of its business, including to serve other customers. In doing so, Daleel does not reveal the Customer's clients or the Customer's instructions to other customers.</p>
+    <p><strong>13.4</strong> Each party complies with the data protection law that applies to it. The Privacy Notice explains how Daleel uses personal data for its own purposes. Where Daleel handles personal data on the Customer's behalf, such as the details of the Customer's clients, the Data Processing Terms apply.</p>
+    <p><strong>13.5</strong> Customer Content is processed by Daleel's service providers, including messaging, AI model and hosting providers, in and outside the United Arab Emirates. The Data Processing Terms list them.</p>
+    <p><strong>13.6</strong> Daleel applies the technical and organisational measures described in the Data Processing Terms. No system is completely secure, and Daleel does not promise that a security incident will never happen.</p>
+    <p><strong>13.7</strong> Each party keeps the other's non-public information confidential and uses it only for the Agreement. It shares it only with staff, group companies, advisers and providers who need it and are bound to protect it, or where the law requires. This does not cover information that is public, already known to the receiving party or developed without using it. Section 15 is an exception.</p>
+    <h3 id="14-daleel-s-rights">14. Daleel's rights</h3>
+    <p><strong>14.1</strong> Daleel and its licensors own the Service, its software, models and data, the Market Information, and the Daleel name and marks. The Agreement transfers none of them.</p>
+    <p><strong>14.2</strong> During the Agreement, Daleel gives the Customer a right for its Users to use the Service for the Customer's own business. The right is not exclusive and cannot be transferred.</p>
+    <p><strong>14.3</strong> The Customer may use Outputs in its own work with its own clients, within section 11.</p>
+    <p><strong>14.4</strong> Daleel may use any suggestion or feedback from the Customer or a User freely and without payment.</p>
+    <h3 id="15-publicity">15. Publicity</h3>
+    <p><strong>15.1</strong> The Customer allows Daleel, free of charge, to name it as a customer and to use its name, trade name and logo in Daleel's marketing, in any medium and in any country.</p>
+    <p><strong>15.2</strong> Daleel may write and publish a case study about the Customer's use of the Service. The case study may include figures from Daleel's own records of that use, such as the number of Users and the volume of activity. Daleel sends the case study to the Customer before first publication. The Customer may correct facts within the Review Period. After that, Daleel may publish.</p>
+    <p><strong>15.3</strong> Daleel publishes a statement by a named individual only with that individual's approval.</p>
+    <p><strong>15.4</strong> Daleel's marketing does not include the personal data of the Customer's clients or the content of conversations.</p>
+    <p><strong>15.5</strong> The Customer confirms that it has the right to give this permission for the name and logo it uses with Daleel. A Customer who is an individual working under the licence of another business gives it for their own name only.</p>
+    <p><strong>15.6</strong> The permission continues after the Agreement ends. The Customer may withdraw it for the future by notice. Daleel then stops new uses and removes the name and logo from its website within the Withdrawal Period. Material already published, printed or distributed may remain.</p>
+    <p><strong>15.7</strong> This section does not apply if the Plan Summary states that publicity is not granted.</p>
+    <h3 id="16-suspension-and-ending-the-agreement">16. Suspension and ending the Agreement</h3>
+    <p><strong>16.1</strong> Daleel may suspend one or all Users at once where:</p>
+    <ul><li>section 9.7 or section 11.5 applies;</li><li>suspension is needed to protect the Service, other customers or other people;</li><li>the law, an authority, or a rule or decision of a platform or provider requires it.</li></ul>
+    <p>Daleel tells the Customer the reason where it lawfully can and restores access when the cause has ended.</p>
+    <p><strong>16.2</strong> Daleel may end the Agreement by notice where the Customer:</p>
+    <ul><li>leaves an amount unpaid after the Cure Period for payment, following a written demand;</li><li>commits a serious breach, or a breach that it does not put right within the Cure Period after notice;</li><li>becomes insolvent or stops doing business;</li><li>loses a licence it needs, or made a confirmation under section 2 that is untrue.</li></ul>
+    <p><strong>16.3</strong> The Customer may end the Agreement by notice where Daleel commits a serious breach of the Agreement and does not put it right within the Cure Period after a written notice that describes the breach. Daleel then refunds the Fees paid for the period after the end date.</p>
+    <p><strong>16.4</strong> Daleel may end the Agreement by notice where the law, an authority, or a rule or decision of a platform or provider prevents Daleel from providing the Service to the Customer. Daleel then refunds the Fees paid for the period after the end date. This is the Customer's only remedy.</p>
+    <p><strong>16.5</strong> Where Daleel ends the Agreement under section 16.2, the Users' access ends, the Fees already due stay payable and no Fee is refunded. Daleel keeps its right to compensation for the Fees it would have received for the rest of the term, less the costs it saves.</p>
+    <p><strong>16.6</strong> When the Agreement ends for any reason, the Users' access stops and Daleel deletes or anonymises Customer Content as the Data Processing Terms state. Sections 9, 10, 12 to 15, 17, 18, 20 and 21 continue to apply.</p>
+    <h3 id="17-liability">17. Liability</h3>
+    <p><strong>17.1</strong> Nothing in the Agreement limits liability for death or personal injury caused by negligence, for fraud, or for anything else that the law does not allow to be limited.</p>
+    <p><strong>17.2</strong> Subject to section 17.1, Daleel is not liable for:</p>
+    <ul><li>loss of profit, revenue, commission, fees, business, clients, contracts, opportunity or goodwill;</li><li>loss of or damage to data;</li><li>indirect or consequential loss;</li><li>loss that comes from relying on an Output, from a decision to buy, sell, lease or price a property, or from the acts of a broker, a client or another third party;</li><li>the unavailability or the acts of services that Daleel does not control.</li></ul>
+    <p><strong>17.3</strong> Subject to section 17.1, Daleel's total liability for all claims connected with the Agreement is limited to the Liability Cap. This applies to claims in contract, in tort (including negligence), for breach of statutory duty or on any other basis.</p>
+    <p><strong>17.4</strong> The Customer must notify Daleel of a claim in writing within the Claim Period after it became aware, or should have become aware, of the facts. After that the claim is barred.</p>
+    <p><strong>17.5</strong> Daleel gives no warranty or promise other than those written in the Agreement. Terms implied by law are excluded as far as the law allows.</p>
+    <p><strong>17.6</strong> The Fees reflect these limits, which the Customer accepts as reasonable for a business service.</p>
+    <h3 id="18-claims-by-others">18. Claims by others</h3>
+    <p><strong>18.1</strong> The Customer compensates Daleel for the losses, costs and penalties, including reasonable legal costs, that Daleel bears because of a claim by a third party, or an action by an authority or a platform, that arises from:</p>
+    <ul><li>Customer Content or the Customer's instructions;</li><li>a breach of section 11, of the law or of professional rules by the Customer or a User;</li><li>the Customer's dealings with its clients, with other brokers or in any transaction.</li></ul>
+    <p><strong>18.2</strong> Daleel tells the Customer about the claim promptly, takes its comments into account and conducts the defence.</p>
+    <h3 id="19-changes">19. Changes</h3>
+    <p><strong>19.1</strong> Daleel may change these Terms and the Policies by publishing a new version and telling the Customer by email at least the Change Notice Period before it takes effect.</p>
+    <p><strong>19.2</strong> A change that materially reduces the Customer's rights during a running Annual Term or Renewal Term applies to that Customer only from its next renewal. This limit does not cover a change needed to comply with the law, with an authority, or with a rule of a platform or provider, or to protect security. Such a change applies from the date in the notice.</p>
+    <p><strong>19.3</strong> The Fees and the Included Usage change only as sections 6.3 and 8.5 allow.</p>
+    <p><strong>19.4</strong> Any other change to the Agreement must be agreed in writing by Daleel's authorised signatory. No statement by the Daleel assistant, and no message in WhatsApp, changes the Agreement, waives a right or commits Daleel.</p>
+    <h3 id="20-law-and-disputes">20. Law and disputes</h3>
+    <p><strong>20.1</strong> The laws of the Dubai International Financial Centre govern the Agreement and any non-contractual obligation connected with it.</p>
+    <p><strong>20.2</strong> The courts of the Dubai International Financial Centre have exclusive jurisdiction over any dispute connected with the Agreement.</p>
+    <p><strong>20.3</strong> The parties elect in writing that the Small Claims Tribunal of the DIFC Courts hears and decides every claim that the Rules of the DIFC Courts allow it to hear with the agreement of the parties.</p>
+    <p><strong>20.4</strong> Before starting a claim, a party sends the other a written notice of the dispute and allows the Dispute Notice Period for a reply. This does not apply to a claim for unpaid Fees or to urgent relief.</p>
+    <h3 id="21-general">21. General</h3>
+    <p><strong>21.1</strong> Notices are given in writing by email. The Customer writes to Daleel at legal@daleel.io for legal notices, and at the address in the Plan Summary for a Cancellation Notice or a notice of non-renewal. Daleel writes to the Customer at the email address in the Order. An email notice is given when it is sent to the right address, unless the sender receives a failure message.</p>
+    <p><strong>21.2</strong> The Agreement is the whole agreement between the parties. It replaces every earlier proposal, discussion, message and website statement, including anything said by the Daleel assistant, by sales staff or by an introducer. The Customer has not relied on any statement that is not written in the Agreement. This does not limit liability for fraud.</p>
+    <p><strong>21.3</strong> Daleel may transfer the Agreement to a group company or to a buyer of its business, and may use subcontractors. The Customer may transfer the Agreement only with Daleel's written consent.</p>
+    <p><strong>21.4</strong> A party is not liable for a failure caused by an event outside its reasonable control, including a failure or decision of a telecommunications, internet, hosting, AI or messaging provider, or an act of an authority. This does not excuse the payment of Fees.</p>
+    <p><strong>21.5</strong> A delay in using a right is not a waiver of it. If a court finds part of the Agreement invalid, the rest stays in force and the invalid part applies as far as the law allows.</p>
+    <p><strong>21.6</strong> The Agreement creates no partnership, employment or representation between the parties. No one other than the parties has rights under it.</p>
+    <p><strong>21.7</strong> The English text of the Agreement prevails over any translation.</p>
+    <h3 id="22-definitions">22. Definitions</h3>
+    <ul><li><strong>Activation Date</strong>: the date on which Daleel first activates the Users, as confirmed by Daleel by email.</li><li><strong>Annual Term</strong>: the fixed term described in section 8, of the length stated in the Plan Summary.</li><li><strong>Business Day</strong>: Monday to Friday, except public holidays in Dubai.</li><li><strong>Cancellation Deadline</strong>: the end of the last day of the Trial Period, Dubai time, as confirmed by Daleel by email.</li><li><strong>Cancellation Notice</strong>: an email that tells Daleel that the Customer cancels, sent to the address in the Plan Summary from an email address of the Customer.</li><li><strong>Customer Content</strong>: the messages, client details, notes, files and other information that the Customer and its Users give to the Service.</li><li><strong>Fees</strong>: the amounts payable under the Order.</li><li><strong>Market Information</strong>: information that Daleel obtains from brokers, portals and public sources, including where a User's request led Daleel to obtain it.</li><li><strong>Order</strong>: the document issued by Daleel that names the Customer, the Plan and the Users. It includes the Plan Summary and the User Schedule.</li><li><strong>Output</strong>: any answer, figure, document, message or other content that the Service produces.</li><li><strong>Plan</strong>: the level of Service named in the Order.</li><li><strong>Plan Summary</strong>: the part of the Order that states the prices, terms, periods, limits and other numbers.</li><li><strong>Policies</strong>: the Fair Use and Acceptable Use Policy, the User Rules and the Data Processing Terms, in the versions published by Daleel at the address in the Plan Summary.</li><li><strong>Privacy Notice</strong>: Daleel's published notice on personal data. It gives information and is not a contract term.</li><li><strong>Renewal Term</strong>: each fixed term that follows the Annual Term under section 8.4.</li><li><strong>Service Data</strong>: Daleel's records of how the Service is used.</li><li><strong>Trial Period</strong>: the period described in section 7.</li><li><strong>User</strong>: an individual named in the User Schedule.</li><li><strong>User Schedule</strong>: the list of Users in the Order, as updated under section 5.</li><li><strong>Stated in the Plan Summary</strong>: the Change Notice Period, Claim Period, Cure Period, Dispute Notice Period, Guaranteed Minimum, Included Usage, Late Payment Charge, Liability Cap, Non-Renewal Deadline, Outage Period, Payment Due Date, Refund Period, Renewal Change Notice Period, Review Period, Suspension Period and Withdrawal Period.</li></ul>
   </div>
 </dialog>
 
@@ -832,7 +932,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
   <div class="wrap legal">
     <p>© 2026 Daleel Technology Limited. DIFC Commercial Licence CL13096. GA-00-SZ-01-FX-14, Level 1, Gate Avenue, South Zone, Dubai International Financial Centre, Dubai, UAE.</p>
-    <p><a href="https://daleel.io/legal/privacy-policy">Privacy policy</a><a href="https://daleel.io/legal/terms-of-service">Terms of service</a></p>
+    <p><a href="https://daleel.io/legal/privacy-policy">Privacy policy</a><a href="https://daleel.io/legal/terms-of-service">Terms of service</a><a href="terms.html">Daleel Terms</a></p>
   </div>
 </footer>
 
