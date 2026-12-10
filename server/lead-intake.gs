@@ -20,8 +20,8 @@ const SHEET_ID = ''; // id of the Google Sheet that receives the requests
 const NOTIFY = ''; // e.g. 'sales@daleel.io'
 const SHEET = 'Free month requests'; // its own tab: created on the first request, existing tabs are left alone
 const HEAD = ['Received (Dubai time)', 'WhatsApp', 'Status', 'Page', 'Referrer', 'Source', 'Medium', 'Campaign', 'Language', 'Device',
-  'Company', 'Payment method', 'Terms', 'Completed (Dubai time)', 'Users', 'Payment', 'Stripe customer', 'Stripe subscription', 'Checkout session', 'Amount paid', 'Currency'];
-const COL = { number: 2, status: 3, company: 11, payment: 12, terms: 13, completed: 14, users: 15, paid: 16, customer: 17, subscription: 18, session: 19, amount: 20 };
+  'Company', 'Payment method', 'Terms', 'Completed (Dubai time)', 'Users', 'Payment', 'Stripe customer', 'Stripe subscription', 'Checkout session', 'Amount paid', 'Currency', 'Email', 'Terms version'];
+const COL = { number: 2, status: 3, company: 11, payment: 12, terms: 13, completed: 14, users: 15, paid: 16, customer: 17, subscription: 18, session: 19, amount: 20, email: 22 };
 const PAYMENTS = { card: 'Card', bank_transfer: 'Bank transfer' };
 const STRIPE_VERSION = '2026-11-18.endive';
 
@@ -37,6 +37,7 @@ function doPost(e) {
     const company = String(d.company || '').trim().slice(0, 120);
     const payment = PAYMENTS[d.payment] || '';
     const users = Math.min(500, Math.max(1, Math.round(Number(d.users)) || 1));
+    const email = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(d.email || '').trim()) ? String(d.email).trim().slice(0, 160) : '';
     if (complete && (company.length < 2 || !payment || d.terms !== 'accepted')) return reply({ ok: false, error: 'details' });
 
     // the apostrophe keeps every value as plain text: a number is not turned into a formula or rounded
@@ -56,6 +57,7 @@ function doPost(e) {
       if (complete) {
         sheet.getRange(row, COL.status).setValue('New');
         sheet.getRange(row, COL.company, 1, 5).setValues([[text(company), payment, 'Accepted', when, users]]);
+        sheet.getRange(row, COL.email, 1, 2).setValues([[text(email), text(d.terms_version)]]);
       }
     } finally {
       lock.releaseLock();
@@ -76,8 +78,8 @@ function doPost(e) {
     }
     if (NOTIFY) {
       MailApp.sendEmail(NOTIFY, 'Daleel: new request, ' + company,
-        'Company: ' + company + '\nUsers: ' + users + '\nWhatsApp number: ' + number + '\nTerms: accepted\nPage: ' + String(d.page || '').slice(0, 300)
-        + (out.session ? '\n\nThe card form was opened. A second email follows if the card is saved.' : '\n\nNo card was taken on the site: send the payment details on WhatsApp.'));
+        'Company: ' + company + '\nEmail: ' + email + '\nUsers: ' + users + '\nWhatsApp number: ' + number + '\nTerms read: version ' + String(d.terms_version || '').slice(0, 10) + '\nPage: ' + String(d.page || '').slice(0, 300)
+        + (out.session ? '\n\nThe card form was opened. A second email follows if the card is saved.' : '\n\nNo card was taken on the site: prepare the Order and send it by email.'));
     }
     return reply(out);
   } catch (err) {
@@ -174,7 +176,7 @@ function now() { return Utilities.formatDate(new Date(), 'Asia/Dubai', 'yyyy-MM-
 
 function doGet() {
   const props = PropertiesService.getScriptProperties();
-  return reply({ ok: true, service: 'daleel-lead-intake', version: 3, stripe: !!(props.getProperty('STRIPE_SECRET') && props.getProperty('STRIPE_PRICE')) });
+  return reply({ ok: true, service: 'daleel-lead-intake', version: 4, stripe: !!(props.getProperty('STRIPE_SECRET') && props.getProperty('STRIPE_PRICE')) });
 }
 
 function reply(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
